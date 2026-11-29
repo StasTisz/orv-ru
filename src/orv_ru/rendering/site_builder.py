@@ -11,6 +11,7 @@ from orv_ru.domain.blocks import CoverBlock, ImageBlock
 from orv_ru.domain.chapter import Chapter
 from orv_ru.domain.story import StoryMetadata
 from orv_ru.ports.renderer import SiteBuildReport
+from orv_ru.rendering.arcs import ArcLoader
 from orv_ru.rendering.assets import AssetResolver
 from orv_ru.rendering.escaping import escape_inline_html, format_ru_words
 from orv_ru.rendering.html_blocks import HtmlBlockRenderer
@@ -95,6 +96,7 @@ class StaticSiteBuilder:
         epub_source_dir: Path | None = None,
         branding_dir: Path | None = None,
         summaries_dir: Path | None = None,
+        arcs_dir: Path | None = None,
     ) -> None:
         self._web_dir = web_dir
         self._renderer = block_renderer
@@ -103,6 +105,7 @@ class StaticSiteBuilder:
         self._epub_source_dir = epub_source_dir
         self._branding_dir = branding_dir
         self._summaries_dir = summaries_dir
+        self._arcs_dir = arcs_dir
 
     def build(
         self,
@@ -146,6 +149,7 @@ class StaticSiteBuilder:
         for story, ordered in ordered_stories:
             src_total = source_counts.get(story.slug) if source_counts else None
             self._write_metadata(story, ordered, meta_dir, source_chapters=src_total)
+            self._write_arcs_metadata(story.slug, meta_dir)
 
         templates_dir = self._web_dir / "templates"
         self._render_global_pages(
@@ -305,6 +309,38 @@ class StaticSiteBuilder:
             encoding="utf-8",
         )
 
+    def _write_arcs_metadata(self, story_slug: str, meta_dir: Path) -> bool:
+        arcs = ArcLoader.load_for_story(self._arcs_dir, story_slug)
+        if not arcs:
+            return False
+        payload = {
+            "slug": story_slug,
+            "arcs": [
+                {
+                    "id": arc.id,
+                    "title": arc.title,
+                    "subtitle": arc.subtitle,
+                    "start": arc.start,
+                    "end": arc.end,
+                    "episodes": [
+                        {
+                            "id": ep.id,
+                            "title": ep.title,
+                            "start": ep.start,
+                            "end": ep.end,
+                        }
+                        for ep in arc.episodes
+                    ],
+                }
+                for arc in arcs
+            ],
+        }
+        (meta_dir / f"{story_slug}_arcs.json").write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        return True
+
     def _render_global_pages(
         self,
         ordered_stories: list[tuple[StoryMetadata, list[Chapter]]],
@@ -460,6 +496,8 @@ class StaticSiteBuilder:
         synopsis = story.synopsis or (
             "Русское издание новеллы «Точка зрения всеведущего читателя»."
         )
+        arcs_file = output_dir / "meta" / f"{story.slug}_arcs.json"
+        arcs_url = f"../../meta/{escape_inline_html(story.slug)}_arcs.json" if arcs_file.is_file() else ""
         story_tpl = (templates_dir / "story_index.html").read_text(encoding="utf-8")
         (story_dir / "index.html").write_text(
             _apply_placeholders(
@@ -475,6 +513,7 @@ class StaticSiteBuilder:
                     "READ_BTN_TEXT": read_btn_text,
                     "READ_BTN_DISABLED_ATTR": read_btn_disabled,
                     "INITIAL_CHAPTER_ITEMS": initial_chapters_html,
+                    "ARCS_URL": arcs_url,
                 },
             ),
             encoding="utf-8",

@@ -23,6 +23,7 @@ class PathsConfig:
     assets_images_local: Path | None = None
     illustrations: Path | None = None
     summaries: Path | None = None
+    arcs: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -112,6 +113,7 @@ def load_config(path: Path) -> AppConfig:
     raw_local_images = paths_raw.get("assets_images_local")
     raw_illustrations = paths_raw.get("illustrations")
     raw_summaries = paths_raw.get("summaries")
+    raw_arcs = paths_raw.get("arcs")
     paths = PathsConfig(
         source_chapters=_resolve_path(base_dir, str(paths_raw["source_chapters"])),
         translated_chapters=_resolve_path(base_dir, str(paths_raw["translated_chapters"])),
@@ -125,6 +127,7 @@ def load_config(path: Path) -> AppConfig:
         ),
         illustrations=_resolve_path(base_dir, str(raw_illustrations)) if raw_illustrations else None,
         summaries=_resolve_path(base_dir, str(raw_summaries)) if raw_summaries else None,
+        arcs=_resolve_path(base_dir, str(raw_arcs)) if raw_arcs else None,
     )
     reader = ReaderConfig(
         words_per_minute=words_per_minute,

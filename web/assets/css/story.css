@@ -248,6 +248,194 @@ body {
     border-color: rgba(255, 255, 255, 0.4);
     padding: 1.1em 1em;
     text-align: center;
+    opacity: 0.8;
+}
+
+.view-toggle {
+    flex-shrink: 0;
+    padding: 0.52em 0.85em;
+    border: 0.1em solid rgba(255, 255, 255, 0.8);
+    border-radius: 0.7em;
+    background: rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.86em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.view-toggle:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+/* Arc & Official Episode Accordion */
+.arc-group {
+    width: min(560px, 92%);
+    margin: 0.5em 0;
+    border: 0.1em solid rgba(255, 255, 255, 0.75);
+    border-radius: 1em;
+    background: rgba(0, 0, 0, 0.42);
+    overflow: hidden;
+}
+
+.arc-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75em;
+    padding: 0.9em 1.05em;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s ease;
+}
+
+.arc-summary::-webkit-details-marker {
+    display: none;
+}
+
+.arc-summary:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.arc-summary__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22em;
+    min-width: 0;
+}
+
+.arc-summary__title {
+    font-size: 0.96em;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.arc-summary__title::before {
+    content: "▸ ";
+    display: inline-block;
+    opacity: 0.85;
+}
+
+.arc-group[open] > .arc-summary .arc-summary__title::before {
+    content: "▾ ";
+}
+
+.arc-summary__sub {
+    font-size: 0.78em;
+    color: rgba(255, 255, 255, 0.68);
+}
+
+.arc-episodes {
+    padding: 0.2em 0.75em 0.75em;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45em;
+}
+
+.episode-group {
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 0.75em;
+    background: rgba(255, 255, 255, 0.03);
+    overflow: hidden;
+}
+
+.episode-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6em;
+    padding: 0.68em 0.85em;
+    cursor: pointer;
+    user-select: none;
+}
+
+.episode-summary::-webkit-details-marker {
+    display: none;
+}
+
+.episode-summary:hover {
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.episode-summary__main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+    min-width: 0;
+}
+
+.episode-summary__title {
+    font-size: 0.89em;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.episode-summary__range {
+    font-size: 0.74em;
+    color: rgba(255, 255, 255, 0.62);
+}
+
+.arc-badge {
+    flex-shrink: 0;
+    padding: 0.22em 0.6em;
+    border-radius: 999px;
+    font-size: 0.74em;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    white-space: nowrap;
+}
+
+.arc-badge.is-done {
+    background: rgba(74, 222, 128, 0.16);
+    border-color: rgba(74, 222, 128, 0.55);
+    color: #bbf7d0;
+}
+
+.arc-badge.is-partial {
+    background: rgba(96, 165, 250, 0.18);
+    border-color: rgba(96, 165, 250, 0.6);
+    color: #bfdbfe;
+}
+
+.arc-badge.is-planned {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.68);
+}
+
+.episode-chapters {
+    padding: 0.25em 0.65em 0.65em;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.episode-chapters .chapter_item {
+    width: 100%;
+    margin: 0.24em 0;
+    border-radius: 0.65em;
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+.episode-chapters .chapter_item a {
+    padding: 0.68em 0.85em;
+}
+
+.episode-chapters .chapter_item p {
+    font-size: 0.88em;
+}
+
+.episode-pending {
+    padding: 0.65em 0.8em;
+    font-size: 0.82em;
+    color: rgba(255, 255, 255, 0.65);
+    font-style: italic;
+}
     color: rgba(255, 255, 255, 0.78);
 }
 
