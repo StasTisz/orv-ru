@@ -16,6 +16,7 @@ _MID_SENTENCE_DASH_SPEECH_RE = re.compile(r"[а-яё]\.[ \t]+\u2014[ \t]+[А-Я�
 _LEADING_HYPHEN_RE = re.compile(r"(?:^|<br\s*/?>\s*)-\s+", re.IGNORECASE)
 _SPACED_HYPHEN_RE = re.compile(r"\S\s+-\s+\S")
 _MULTI_SPACE_RE = re.compile(r" {2,}")
+_LEAKED_TAG_PREFIX_RE = re.compile(r"^\s*(?:<!>|<@>|<#>|<&>|<\?>|<list>)\s*")
 
 # Skill/title square brackets, ignoring numeric footnote markers like [1], [2].
 _SKILL_BRACKET_RE = re.compile(r"\[(?!\d+\])([^\[\]\n]+)\]")
@@ -228,6 +229,19 @@ class QualityAuditor:
                     code="HYPHEN_INSTEAD_OF_DASH",
                     severity=Severity.WARNING,
                     message="Обычный дефис '-' использован вместо длинного тире '—'.",
+                    block_index=block_index,
+                )
+            )
+        if (
+            not is_container
+            and _LEAKED_TAG_PREFIX_RE.match(dst_text)
+            and (src_text is None or not _LEAKED_TAG_PREFIX_RE.match(src_text))
+        ):
+            issues.append(
+                ValidationIssue(
+                    code="DUPLICATE_MARKUP_TAG_PREFIX",
+                    severity=Severity.WARNING,
+                    message="Обнаружен дублирующийся тег разметки в начале строки (<!>, <@>, <#> и т.д.).",
                     block_index=block_index,
                 )
             )

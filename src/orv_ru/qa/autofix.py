@@ -17,6 +17,7 @@ _LEADING_HYPHEN_RE = re.compile(r"(^|<br\s*/?>\s*)-\s+", re.IGNORECASE)
 _SPACED_HYPHEN_RE = re.compile(r"(\S)\s+-\s+(\S)")
 _MULTI_SPACE_RE = re.compile(r" {2,}")
 _BR_SPLIT_RE = re.compile(r"(<br\s*/?>)", re.IGNORECASE)
+_LEAKED_TAG_PREFIX_RE = re.compile(r"^\s*(?:<!>|<@>|<#>|<&>|<\?>|<list>)\s*")
 
 
 def _has_intentional_spacing(source_text: str) -> bool:
@@ -126,12 +127,19 @@ class TypographyAutoFixer:
 
             if isinstance(block, SingleLineTextBlock):
                 src_line = src_block.plain_text() if isinstance(src_block, SingleLineTextBlock) else ""
-                fixed_line, rules = fix_line_typography(block.text, source_line=src_line)
+                candidate_text = block.text
+                extra_rules: list[str] = []
+                if _LEAKED_TAG_PREFIX_RE.match(candidate_text) and not _LEAKED_TAG_PREFIX_RE.match(src_line):
+                    candidate_text = _LEAKED_TAG_PREFIX_RE.sub("", candidate_text, count=1)
+                    extra_rules.append("DUPLICATE_MARKUP_TAG_PREFIX")
+
+                fixed_line, rules = fix_line_typography(candidate_text, source_line=src_line)
+                all_rules = tuple(dict.fromkeys([*extra_rules, *rules]))
                 if fixed_line != block.text:
                     changes.append(
                         AutoFixChange(
                             block_index=idx,
-                            rule=",".join(rules),
+                            rule=",".join(all_rules),
                             before=block.text,
                             after=fixed_line,
                         )
