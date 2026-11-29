@@ -5,6 +5,7 @@ from orv_ru.qa.models import AuditSummary, AutoFixChange, ChapterAuditReport, Su
 from orv_ru.qa.morphology import MorphologyAuditor
 from orv_ru.qa.polisher import PolishResult, SuspectsPolisher
 from orv_ru.qa.rules import QualityAuditor
+from orv_ru.qa.summaries import SummaryAuditor
 from orv_ru.qa.suspects import build_suspects_payload, extract_suspect_blocks
 
 __all__ = [
@@ -15,6 +16,7 @@ __all__ = [
     "MorphologyAuditor",
     "PolishResult",
     "QualityAuditor",
+    "SummaryAuditor",
     "SuspectBlock",
     "SuspectsPolisher",
     "TypographyAutoFixer",

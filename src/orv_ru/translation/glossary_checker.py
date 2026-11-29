@@ -151,6 +151,26 @@ class GlossaryChecker:
 
         return ValidationReport(chapter_number=source.number, issues=tuple(issues))
 
+    def check_text_forbidden(
+        self,
+        *,
+        src_text: str,
+        dst_text: str,
+        glossary: Glossary,
+        block_index: int | None = None,
+    ) -> tuple[ValidationIssue, ...]:
+        """Check `dst_text` only for forbidden glossary variants of terms present in `src_text`."""
+        issues: list[ValidationIssue] = []
+        self._check_text_pair(
+            src_text=src_text,
+            dst_text=dst_text,
+            block_index=block_index,
+            glossary=glossary,
+            issues=issues,
+            require_present=False,
+        )
+        return tuple(issues)
+
     @staticmethod
     def _check_text_pair(
         *,
@@ -159,6 +179,7 @@ class GlossaryChecker:
         block_index: int | None,
         glossary: Glossary,
         issues: list[ValidationIssue],
+        require_present: bool = True,
     ) -> None:
         matched_entries = glossary.find_in_text(src_text)
         if not matched_entries:
@@ -185,7 +206,7 @@ class GlossaryChecker:
                     bad
                     for bad in entry.forbidden
                     if not (
-                        has_accepted
+                        (has_accepted or not require_present)
                         and any(matches_russian_term(bad, form) for form in other_accepted_forms)
                     )
                     and _matches_forbidden_pretokenized(
@@ -212,7 +233,7 @@ class GlossaryChecker:
                 )
                 continue
 
-            if not has_accepted:
+            if require_present and not has_accepted:
                 issues.append(
                     ValidationIssue(
                         code="GLOSSARY_TERM_MISSING",

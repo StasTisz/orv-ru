@@ -23,6 +23,7 @@ from orv_ru.qa import (
     MorphologyAuditor,
     PolishResult,
     QualityAuditor,
+    SummaryAuditor,
     SuspectsPolisher,
     TypographyAutoFixer,
     build_suspects_payload,
@@ -65,6 +66,7 @@ class WorkspaceController:
         quality_auditor: QualityAuditor | None = None,
         morphology_auditor: MorphologyAuditor | None = None,
         auto_fixer: TypographyAutoFixer | None = None,
+        summary_auditor: SummaryAuditor | None = None,
         *,
         active_story: StoryMetadata | None = None,
         parser: OrvMarkupParser | None = None,
@@ -80,6 +82,11 @@ class WorkspaceController:
         self._quality_auditor = quality_auditor or QualityAuditor()
         self._morphology_auditor = morphology_auditor or MorphologyAuditor()
         self._auto_fixer = auto_fixer or TypographyAutoFixer()
+        self._summary_auditor = summary_auditor or SummaryAuditor(
+            quality_auditor=self._quality_auditor,
+            morphology_auditor=self._morphology_auditor,
+            glossary_checker=self._glossary_checker,
+        )
         self._active_story = active_story or config.story
         self._parser = parser or OrvMarkupParser()
         self._serializer = serializer or OrvMarkupSerializer()
@@ -170,6 +177,7 @@ class WorkspaceController:
             quality_auditor=self._quality_auditor,
             morphology_auditor=self._morphology_auditor,
             auto_fixer=self._auto_fixer,
+            summary_auditor=self._summary_auditor,
             active_story=entry.story,
             parser=self._parser,
             serializer=self._serializer,
@@ -699,6 +707,136 @@ class WorkspaceController:
             "next_missing": missing[:10],
         }
 
+    def validate_summaries(
+        self,
+        chapter_numbers: list[int] | None = None,
+        *,
+        fix: bool = False,
+        use_morphology: bool = True,
+        require_complete: bool = False,
+    ) -> AuditSummary:
+        """Validate chapter recaps for markup/formatting, glossary compliance, and Russian QA."""
+        root = self._config.paths.summaries
+        if root is None:
+            return AuditSummary(
+                story_slug=self._active_story.slug,
+                checked_chapters=0,
+                error_count=0,
+                warning_count=0,
+                fixes_count=0,
+                is_valid=True,
+                chapters=(),
+            )
+
+        story_dir = root / self._active_story.slug if root.is_dir() else root
+        raw_texts: dict[int, str] = {}
+        invalid_files = SummaryAuditor.find_invalid_filenames(story_dir)
+        if story_dir.is_dir():
+            for path in sorted(story_dir.iterdir()):
+                if (
+                    path.is_file()
+                    and not path.name.startswith(".")
+                    and path.suffix.lower() == ".txt"
+                    and path.stem.isdigit()
+                    and int(path.stem) > 0
+                ):
+                    raw_texts[int(path.stem)] = path.read_text(encoding="utf-8")
+
+        translated_nums = self._translated_repo.list_chapter_numbers()
+        translated_set = set(translated_nums)
+        source_set = set(self._source_repo.list_chapter_numbers())
+        glossary = self.load_glossary()
+
+        if chapter_numbers is not None:
+            targets = sorted(chapter_numbers)
+        elif require_complete or raw_texts:
+            targets = sorted(translated_set | set(raw_texts.keys()))
+        else:
+            targets = []
+
+        reports: list[ChapterAuditReport] = []
+        if invalid_files and chapter_numbers is None:
+            reports.append(
+                ChapterAuditReport(
+                    report=ValidationReport(
+                        chapter_number=0,
+                        issues=tuple(
+                            ValidationIssue(
+                                code="INVALID_SUMMARY_FILENAME",
+                                severity=Severity.ERROR,
+                                message=f"Некорректное имя файла пересказа: '{name}'.",
+                            )
+                            for name in invalid_files
+                        ),
+                    )
+                )
+            )
+
+        for num in targets:
+            if num not in raw_texts:
+                reports.append(
+                    ChapterAuditReport(
+                        report=ValidationReport(
+                            chapter_number=num,
+                            issues=(
+                                ValidationIssue(
+                                    code="MISSING_SUMMARY",
+                                    severity=Severity.ERROR if require_complete else Severity.WARNING,
+                                    message=f"Отсутствует пересказ для главы {num}.",
+                                ),
+                            ),
+                        )
+                    )
+                )
+                continue
+
+            text = raw_texts[num]
+            fixes: tuple[AutoFixChange, ...] = ()
+            if fix and text.strip():
+                fixed_text, fixes = self._summary_auditor.fix_summary_text(text)
+                if fixes:
+                    SummaryLoader.save_summary(root, self._active_story.slug, num, fixed_text)
+                    text = fixed_text
+
+            src = self._source_repo.load(num) if num in source_set else None
+            dst = self._translated_repo.load(num) if num in translated_set else None
+            report = self._summary_auditor.audit_summary(
+                num,
+                text,
+                source=src,
+                translated=dst,
+                glossary=glossary,
+                use_morphology=use_morphology,
+            )
+            issues = list(report.issues)
+            if num not in translated_set:
+                issues.append(
+                    ValidationIssue(
+                        code="ORPHAN_SUMMARY",
+                        severity=Severity.WARNING,
+                        message=f"Пересказ главы {num} не имеет соответствующего перевода главы.",
+                    )
+                )
+            reports.append(
+                ChapterAuditReport(
+                    report=ValidationReport(chapter_number=num, issues=tuple(issues)),
+                    fixes_applied=fixes,
+                )
+            )
+
+        error_count = sum(len(rep.report.errors) for rep in reports)
+        warning_count = sum(len(rep.report.warnings) for rep in reports)
+        fixes_count = sum(len(rep.fixes_applied) for rep in reports)
+        return AuditSummary(
+            story_slug=self._active_story.slug,
+            checked_chapters=len(reports),
+            error_count=error_count,
+            warning_count=warning_count,
+            fixes_count=fixes_count,
+            is_valid=(error_count == 0),
+            chapters=tuple(reports),
+        )
+
     def set_summary(self, chapter_number: int, text: str) -> dict[str, Any]:
         """Validate target chapter existence and save a recap under `paths.summaries`."""
         if self._config.paths.summaries is None:
@@ -707,6 +845,24 @@ class WorkspaceController:
             raise FileNotFoundError(
                 f"Translated chapter {chapter_number}.txt does not exist for story '{self._active_story.slug}'."
             )
+        src = (
+            self._source_repo.load(chapter_number)
+            if chapter_number in set(self._source_repo.list_chapter_numbers())
+            else None
+        )
+        dst = self._translated_repo.load(chapter_number)
+        report = self._summary_auditor.audit_summary(
+            chapter_number,
+            text,
+            source=src,
+            translated=dst,
+            glossary=self.load_glossary(),
+            use_morphology=False,
+        )
+        if not report.is_valid:
+            details = "; ".join(f"{iss.code}: {iss.message}" for iss in report.errors)
+            raise ValueError(f"Summary validation failed for chapter {chapter_number}: {details}")
+
         out_path = SummaryLoader.save_summary(
             self._config.paths.summaries,
             self._active_story.slug,
@@ -718,6 +874,7 @@ class WorkspaceController:
             "chapter_number": chapter_number,
             "output_path": str(out_path),
             "chars": len(text.strip()),
+            "warnings": [{"code": w.code, "message": w.message} for w in report.warnings],
         }
 
     def _select_translation_targets(

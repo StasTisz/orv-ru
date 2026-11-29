@@ -247,6 +247,39 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Show chapter recap coverage and missing chapter numbers",
     )
 
+    sum_val_p = sub.add_parser(
+        "validate-summaries",
+        parents=[sub_common],
+        help="Validate chapter recaps for markup, glossary compliance, and Russian QA",
+    )
+    sum_val_p.add_argument(
+        "--chapters",
+        type=int,
+        nargs="+",
+        default=None,
+        help="Specific chapter numbers to validate",
+    )
+    sum_val_p.add_argument(
+        "--fix",
+        action="store_true",
+        help="Apply safe deterministic typography fixes to recap files",
+    )
+    sum_val_p.add_argument(
+        "--no-morphology",
+        action="store_true",
+        help="Skip Level 2 morphological QA checks",
+    )
+    sum_val_p.add_argument(
+        "--require-complete",
+        action="store_true",
+        help="Treat missing recaps for translated chapters as errors",
+    )
+    sum_val_p.add_argument(
+        "--strict",
+        action="store_true",
+        help="Treat recap QA warnings as exit code 1",
+    )
+
     sum_set_p = sub.add_parser(
         "set-summary",
         parents=[sub_common],
@@ -538,6 +571,31 @@ def _cmd_summary_status(args: argparse.Namespace, controller: WorkspaceControlle
     return 0
 
 
+def _cmd_validate_summaries(args: argparse.Namespace, controller: WorkspaceController) -> int:
+    summary = controller.validate_summaries(
+        chapter_numbers=args.chapters,
+        fix=args.fix,
+        use_morphology=not args.no_morphology,
+        require_complete=args.require_complete,
+    )
+    lines = [
+        (
+            f"Валидация пересказов ({summary.story_slug}): проверено={summary.checked_chapters}, "
+            f"автоисправлений={summary.fixes_count}"
+        ),
+        f"Ошибок: {summary.error_count} | Предупреждений: {summary.warning_count}",
+    ]
+    for ch in summary.chapters:
+        for issue in ch.report.issues:
+            lines.append(
+                f"  [{issue.severity.upper()}] гл.{ch.chapter_number} "
+                f"{issue.code}: {issue.message}"
+            )
+    _print_output(summary.to_dict(), as_json=args.as_json, text_lines=lines)
+    ok = summary.is_valid and (not args.strict or summary.warning_count == 0)
+    return 0 if ok else 1
+
+
 def _cmd_set_summary(args: argparse.Namespace, controller: WorkspaceController) -> int:
     raw_text = args.file.read_text(encoding="utf-8") if args.file is not None else str(args.text)
     res = controller.set_summary(args.chapter, raw_text)
@@ -581,6 +639,7 @@ _COMMAND_HANDLERS: dict[str, _CommandHandler] = {
     "build-site": _cmd_build_site,
     "build-epub": _cmd_build_epub,
     "summary-status": _cmd_summary_status,
+    "validate-summaries": _cmd_validate_summaries,
     "set-summary": _cmd_set_summary,
     "serve": _cmd_serve,
 }

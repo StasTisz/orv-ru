@@ -134,3 +134,81 @@ default_theme = "dark"
     st2 = json.loads(capsys.readouterr().out)
     assert st2["summaries_count"] == 1
     assert st2["missing_count"] == 0
+
+
+def test_summary_validation_autofix_and_strict_cli(tmp_path: Path, capsys) -> None:
+    src_dir = tmp_path / "src"
+    tr_dir = tmp_path / "tr"
+    img_dir = tmp_path / "img"
+    sum_dir = tmp_path / "summaries"
+    src_dir.mkdir()
+    tr_dir.mkdir()
+    img_dir.mkdir()
+    (sum_dir / "cont").mkdir(parents=True)
+    (tmp_path / "web").symlink_to(Path(__file__).resolve().parents[2] / "web")
+
+    (src_dir / "553.txt").write_text(
+        "<title>553 Prologue\nSecretive Plotter watched.\n", encoding="utf-8"
+    )
+    (tr_dir / "553.txt").write_text(
+        "<title>553 Пролог\nСкрытный Интриган наблюдал.\n", encoding="utf-8"
+    )
+    (src_dir / "554.txt").write_text("<title>554 Ep\nHello world.\n", encoding="utf-8")
+    (tr_dir / "554.txt").write_text("<title>554 Гл\nПривет мир.\n", encoding="utf-8")
+
+    # Good typography after fix, long enough recap for 553; missing recap for 554.
+    long_recap = (
+        'Скрытный Интриган наблюдает за героем в метро и проверяет "навык" чтения..'
+        + " История продолжается без остановок и раскрывает первую завязку сценария."
+    )
+    (sum_dir / "cont" / "553.txt").write_text(long_recap, encoding="utf-8")
+
+    cfg = tmp_path / "config.toml"
+    cfg.write_text(
+        f"""[story]
+slug = "cont"
+title = "Побочная история"
+original_title = "ORV Sequel"
+author = "Sing Shong"
+language = "ru"
+status = "Онгоинг"
+
+[paths]
+source_chapters = "{src_dir}"
+translated_chapters = "{tr_dir}"
+assets_images = "{img_dir}"
+summaries = "{sum_dir}"
+glossary = "{Path(__file__).resolve().parents[2] / 'glossary' / 'orv_glossary.toml'}"
+site_output = "{tmp_path / 'site'}"
+epub_output = "{tmp_path / 'epub'}"
+
+[reader]
+words_per_minute = 250
+default_theme = "dark"
+""",
+        encoding="utf-8",
+    )
+
+    # Fix typography + check missing 554 warning under --strict
+    assert main(["--config", str(cfg), "validate-summaries", "--fix", "--no-morphology", "--strict", "--json"]) == 1
+    rep = json.loads(capsys.readouterr().out)
+    assert rep["fixes_count"] == 1
+    assert any(
+        iss["code"] == "MISSING_SUMMARY"
+        for ch in rep["chapters"]
+        for iss in ch["issues"]
+    )
+    cleaned = (sum_dir / "cont" / "553.txt").read_text(encoding="utf-8")
+    assert "«навык»" in cleaned and "…" in cleaned
+
+    # Forbidden glossary term is rejected by set-summary
+    assert main(["--config", str(cfg), "set-summary", "553", "--text", "Скрытый Проектировщик наблюдал."]) == 1
+    assert "FORBIDDEN_TERM_USED" in capsys.readouterr().out
+
+    # Markup leak is caught as ERROR
+    (sum_dir / "cont" / "554.txt").write_text("**Жирный заголовок** без конца", encoding="utf-8")
+    assert main(["--config", str(cfg), "validate-summaries", "--no-morphology", "--json"]) == 1
+    rep_err = json.loads(capsys.readouterr().out)
+    codes = {iss["code"] for ch in rep_err["chapters"] for iss in ch["issues"]}
+    assert "SUMMARY_MARKUP_LEAK" in codes
+    assert "SUMMARY_ABRUPT_END" in codes

@@ -24,6 +24,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--story", type=str, default=None, help="Optional single story slug")
     parser.add_argument("--source", action="store_true", help="Build from source chapters instead")
     parser.add_argument("--strict-glossary", action="store_true", help="Fail on glossary warnings")
+    parser.add_argument(
+        "--strict-summaries",
+        action="store_true",
+        help="Fail on recap warnings or missing recaps",
+    )
     parser.add_argument("--with-tests", action="store_true", help="Also execute pytest")
     parser.add_argument("--json", action="store_true", dest="as_json")
     args = parser.parse_args(argv)
@@ -45,8 +50,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     total_val_warnings = 0
     total_gl_errors = 0
     total_gl_warnings = 0
+    total_sum_checked = 0
+    total_sum_errors = 0
+    total_sum_warnings = 0
     val_reports: list[dict[str, object]] = []
     gl_reports: list[dict[str, object]] = []
+    sum_reports: list[dict[str, object]] = []
     buildable_slugs: list[str] = []
 
     for entry in stories:
@@ -65,21 +74,33 @@ def main(argv: Sequence[str] | None = None) -> int:
             total_gl_warnings += gl_summary.warning_count
             gl_reports.append({"story": entry.story.slug, **gl_summary.to_dict()})
 
+            sum_summary = scoped.validate_summaries(
+                use_morphology=False,
+                require_complete=args.strict_summaries,
+            )
+            total_sum_checked += sum_summary.checked_chapters
+            total_sum_errors += sum_summary.error_count
+            total_sum_warnings += sum_summary.warning_count
+            if sum_summary.checked_chapters > 0:
+                sum_reports.append({"story": entry.story.slug, **sum_summary.to_dict()})
+
     val_ok = total_val_errors == 0
     glossary_ok = total_gl_errors == 0 and (not args.strict_glossary or total_gl_warnings == 0)
+    summaries_ok = total_sum_errors == 0 and (not args.strict_summaries or total_sum_warnings == 0)
 
-    if not (val_ok and glossary_ok):
+    if not (val_ok and glossary_ok and summaries_ok):
         payload = {
             "ok": False,
             "validation": val_reports,
             "glossary": gl_reports,
+            "summaries": sum_reports,
         }
         if args.as_json:
             print(json.dumps(payload, ensure_ascii=False, indent=2))
         else:
             print(
                 f"Проверка не пройдена: ошибок структуры={total_val_errors}, "
-                f"ошибок глоссария={total_gl_errors}"
+                f"ошибок глоссария={total_gl_errors}, ошибок пересказов={total_sum_errors}"
             )
         return 1
 
@@ -102,6 +123,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         "stories_with_chapters": buildable_slugs,
         "validation_warnings": total_val_warnings,
         "glossary_warnings": total_gl_warnings,
+        "summaries_checked": total_sum_checked,
+        "summary_errors": total_sum_errors,
+        "summary_warnings": total_sum_warnings,
         "epub_file": primary_epub,
         "epub_files": epub_files,
         "site_dir": str(site_rep.output_dir),
