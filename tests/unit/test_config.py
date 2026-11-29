@@ -18,7 +18,7 @@ def test_load_project_config() -> None:
     assert cfg.paths.illustrations == (project_root / "data/illustrations").resolve()
     assert (
         cfg.paths.assets_branding
-        == (project_root / "../reference-orv-reader/website/assets").resolve()
+        == (project_root / "data/assets/branding").resolve()
     )
     assert [entry.story.slug for entry in cfg.stories] == ["orv", "cont", "side"]
     assert cfg.resolve_story("orv").source_chapters == (
