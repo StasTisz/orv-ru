@@ -40,6 +40,8 @@ def _matches_token(token: str, prefix: str, ht: str) -> bool:
     if len(token) < 3:
         return ht == token
     if len(token) == 3:
+        if token.endswith(("а", "я")):
+            return ht == token or (ht.startswith(token[:2]) and len(ht) <= 4)
         return ht == token or (ht.startswith(token) and len(ht) <= 5)
     max_len = len(prefix) + (3 if token.endswith(_ADJ_ENDINGS) else 2)
     return ht.startswith(prefix) and len(ht) <= max_len
