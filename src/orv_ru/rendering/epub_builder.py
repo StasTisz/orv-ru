@@ -8,6 +8,7 @@ import urllib.parse as urlparse
 import zipfile
 from collections.abc import Callable
 from dataclasses import dataclass
+from io import BytesIO
 from pathlib import Path
 
 from orv_ru.domain.blocks import (
@@ -127,7 +128,7 @@ _CONTAINER_XML = """<?xml version="1.0" encoding="UTF-8"?>
 class _ChapterRenderCtx:
     """Mutable per-chapter state collecting endnotes alongside embedded asset lookup."""
 
-    embedded_images: dict[str, tuple[Path, str]]
+    embedded_images: dict[str, tuple[bytes, str]]
     notes: list[str]
 
 
@@ -246,6 +247,48 @@ _XHTML_DISPATCH: dict[BlockKind, _XhtmlBlockRenderer] = {
 }
 
 
+_EPUB_IMAGE_THRESHOLD_BYTES = 60_000
+_EPUB_MAX_IMAGE_DIM = 1000
+_EPUB_JPEG_QUALITY = 75
+
+
+def _prepare_epub_image(path: Path, guessed_media_type: str) -> tuple[bytes, str]:
+    """Return compact EPUB-ready image bytes and matching MIME type."""
+    raw = path.read_bytes()
+    if len(raw) <= _EPUB_IMAGE_THRESHOLD_BYTES:
+        return raw, guessed_media_type
+    try:
+        from PIL import Image
+    except ImportError:
+        return raw, guessed_media_type
+
+    try:
+        with Image.open(BytesIO(raw)) as im:
+            if max(im.size) > _EPUB_MAX_IMAGE_DIM:
+                im.thumbnail((_EPUB_MAX_IMAGE_DIM, _EPUB_MAX_IMAGE_DIM), Image.Resampling.LANCZOS)
+            buf = BytesIO()
+            has_alpha = im.mode in ("RGBA", "LA") or (
+                im.mode == "P" and "transparency" in im.info
+            )
+            if guessed_media_type == "image/png" and has_alpha:
+                im.save(buf, format="PNG", optimize=True)
+                target_type = "image/png"
+            else:
+                im.convert("RGB").save(
+                    buf,
+                    format="JPEG",
+                    quality=_EPUB_JPEG_QUALITY,
+                    optimize=True,
+                )
+                target_type = "image/jpeg"
+            compressed = buf.getvalue()
+            if len(compressed) < len(raw):
+                return compressed, target_type
+    except OSError:
+        return raw, guessed_media_type
+    return raw, guessed_media_type
+
+
 class EpubBookBuilder:
     """Packages chapters into a standards-compliant EPUB 3 archive."""
 
@@ -262,7 +305,7 @@ class EpubBookBuilder:
         ordered = sorted(chapters, key=lambda c: c.number)
         output_file.parent.mkdir(parents=True, exist_ok=True)
 
-        embedded_images: dict[str, tuple[Path, str]] = {}
+        embedded_images: dict[str, tuple[bytes, str]] = {}
         missing_assets: set[str] = set()
 
         for ch in ordered:
@@ -275,10 +318,8 @@ class EpubBookBuilder:
                     if resolved is None:
                         missing_assets.add(safe_name)
                     else:
-                        embedded_images[safe_name] = (
-                            resolved,
-                            self._asset_resolver.guess_media_type(resolved),
-                        )
+                        guessed = self._asset_resolver.guess_media_type(resolved)
+                        embedded_images[safe_name] = _prepare_epub_image(resolved, guessed)
 
         chapter_docs = [
             (ch, self._render_chapter_xhtml(ch, embedded_images)) for ch in ordered
@@ -307,10 +348,10 @@ class EpubBookBuilder:
             )
             for ch, xhtml in chapter_docs:
                 zf.writestr(f"OEBPS/ch_{ch.number}.xhtml", xhtml.encode("utf-8"), zipfile.ZIP_DEFLATED)
-            for safe_name, (resolved_path, _media_type) in embedded_images.items():
-                zf.write(
-                    resolved_path,
-                    arcname=f"OEBPS/images/{safe_name}",
+            for safe_name, (img_bytes, _media_type) in embedded_images.items():
+                zf.writestr(
+                    f"OEBPS/images/{safe_name}",
+                    img_bytes,
                     compress_type=zipfile.ZIP_DEFLATED,
                 )
 
@@ -324,7 +365,7 @@ class EpubBookBuilder:
     @staticmethod
     def _render_chapter_xhtml(
         chapter: Chapter,
-        embedded_images: dict[str, tuple[Path, str]],
+        embedded_images: dict[str, tuple[bytes, str]],
     ) -> str:
         title_xml = escape_inline_html(chapter.title, xhtml=True)
         ctx = _ChapterRenderCtx(embedded_images=embedded_images, notes=[])
@@ -423,7 +464,7 @@ class EpubBookBuilder:
     def _render_content_opf(
         story: StoryMetadata,
         chapters: list[Chapter],
-        embedded_images: dict[str, tuple[Path, str]],
+        embedded_images: dict[str, tuple[bytes, str]],
     ) -> str:
         modified = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         manifest_items = [
@@ -436,7 +477,7 @@ class EpubBookBuilder:
                 f'<item id="ch_{ch.number}" href="ch_{ch.number}.xhtml" '
                 'media-type="application/xhtml+xml"/>'
             )
-        for idx, (safe_name, (_path, media_type)) in enumerate(sorted(embedded_images.items())):
+        for idx, (safe_name, (_img_bytes, media_type)) in enumerate(sorted(embedded_images.items())):
             href = f"images/{urlparse.quote(safe_name)}"
             manifest_items.append(f'<item id="img_{idx}" href="{href}" media-type="{media_type}"/>')
 

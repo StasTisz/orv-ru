@@ -75,3 +75,34 @@ def test_epub_builder_spec_compliance_and_strict_xml(tmp_path: Path) -> None:
         assert 'epub:type="endnotes"' in ch_xhtml
         assert "[Отсутствующая картинка]" in ch_xhtml
         assert "Каноническая иллюстрация — тест." in ch_xhtml
+
+
+def test_epub_builder_downscales_oversized_images(tmp_path: Path) -> None:
+    from PIL import Image
+
+    images_dir = tmp_path / "imgs"
+    images_dir.mkdir()
+    big_path = images_dir / "big.png"
+    # Create noisy 1600x1600 image exceeding threshold so optimizer shrinks it cleanly.
+    img = Image.effect_noise((1600, 1600), 40).convert("RGB")
+    img.save(big_path, format="PNG")
+    raw_size = big_path.stat().st_size
+    assert raw_size > 60_000
+
+    story = StoryMetadata(
+        slug="cont",
+        title="Тест",
+        original_title="Test",
+        author="Author",
+        language="ru",
+        status="Онгоинг",
+    )
+    chapters = [Chapter(number=1, title="1 Тест", blocks=(ImageBlock("big.png", "Арт"),))]
+    epub_path = tmp_path / "out" / "book.epub"
+    EpubBookBuilder(AssetResolver(images_dir)).build(story, chapters, epub_path)
+
+    with zipfile.ZipFile(epub_path, "r") as zf:
+        embedded_bytes = zf.read("OEBPS/images/big.png")
+        assert len(embedded_bytes) < raw_size
+        opf = zf.read("OEBPS/content.opf").decode("utf-8")
+        assert 'href="images/big.png" media-type="image/jpeg"' in opf
