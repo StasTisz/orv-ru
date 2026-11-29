@@ -77,6 +77,7 @@ body {
 .orv_cover,
 .title_mobile,
 .orv_main,
+.chapter-recap-wrap,
 .change-ch {
     width: min(100%, 800px);
     background-color: var(--primary);
@@ -138,10 +139,20 @@ body {
 .orv_image {
     margin-top: var(--paragraph-space);
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     width: 100%;
     padding: 0 0.25em;
+}
+
+.orv_image_caption {
+    max-width: 48rem;
+    margin: 0.65rem auto 0;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    line-height: 1.45;
+    text-align: center;
 }
 
 .orv_image img {
@@ -356,6 +367,7 @@ body {
     .menu,
     .drawer,
     .drawer-backdrop,
+    .chapter-recap-wrap,
     .change-ch {
         display: none !important;
     }
@@ -374,4 +386,67 @@ body {
         max-width: 100%;
         height: auto;
     }
+}
+
+/* Collapsible Chapter Recap */
+.chapter-recap-wrap {
+    padding: 0.75rem 1rem 1.25rem;
+}
+
+.chapter-recap {
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-radius: 10px;
+    background-color: var(--nav);
+    color: var(--text-primary);
+    overflow: hidden;
+}
+
+.chapter-recap__summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1.1rem;
+    cursor: pointer;
+    user-select: none;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.96rem;
+}
+
+.chapter-recap__summary::-webkit-details-marker {
+    display: none;
+}
+
+.chapter-recap__title::before {
+    content: "▸ ";
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+.chapter-recap[open] .chapter-recap__title::before {
+    content: "▾ ";
+}
+
+.chapter-recap__hint {
+    font-size: 0.8rem;
+    font-weight: 400;
+    opacity: 0.72;
+}
+
+.chapter-recap[open] .chapter-recap__hint {
+    display: none;
+}
+
+.chapter-recap__body {
+    padding: 0 1.1rem 1rem;
+    border-top: 1px solid rgba(128, 128, 128, 0.22);
+    font-size: 0.93rem;
+    line-height: 1.65;
+    color: var(--text-primary);
+}
+
+.chapter-recap__body p {
+    margin-top: 0.75rem;
 }

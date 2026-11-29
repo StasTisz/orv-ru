@@ -53,5 +53,6 @@ def test_render_all_block_kinds_and_chapter_body() -> None:
     assert '<h3 class="orv_window_title">[Сценарий #1]</h3>' in body_html
     assert '<div class="orv_box">\n<p>Рамка</p>' in body_html
     assert '<div class="orv_image"><img src="../../../assets/images/art%201.png"' in body_html
+    assert '<p class="orv_image_caption">Арт</p>' in body_html
     # Trailing blank/divider stripped and canonical <br>\n<hr> appended
     assert body_html.endswith("<br>\n<hr>")

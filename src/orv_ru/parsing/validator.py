@@ -93,20 +93,25 @@ class StructuralValidator:
                 )
             )
 
-        if len(source.blocks) != len(translated.blocks):
+        source_blocks = tuple(block for block in source.blocks if not isinstance(block, ImageBlock))
+        translated_blocks = tuple(
+            block for block in translated.blocks if not isinstance(block, ImageBlock)
+        )
+
+        if len(source_blocks) != len(translated_blocks):
             issues.append(
                 ValidationIssue(
                     code="BLOCK_COUNT_MISMATCH",
                     severity=Severity.ERROR,
                     message=(
-                        f"Block count mismatch: expected {len(source.blocks)}, "
-                        f"got {len(translated.blocks)}."
+                        f"Block count mismatch: expected {len(source_blocks)}, "
+                        f"got {len(translated_blocks)}."
                     ),
                 )
             )
         else:
             for idx, (src_block, dst_block) in enumerate(
-                zip(source.blocks, translated.blocks, strict=True)
+                zip(source_blocks, translated_blocks, strict=True)
             ):
                 if src_block.kind != dst_block.kind:
                     issues.append(

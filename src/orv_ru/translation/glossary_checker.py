@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
+from orv_ru.domain.blocks import ImageBlock
 from orv_ru.domain.chapter import Chapter
 from orv_ru.domain.validation import Severity, ValidationIssue, ValidationReport
 from orv_ru.translation.glossary import Glossary
@@ -130,9 +131,13 @@ class GlossaryChecker:
             issues=issues,
         )
 
-        if len(source.blocks) == len(translated.blocks):
+        source_blocks = tuple(block for block in source.blocks if not isinstance(block, ImageBlock))
+        translated_blocks = tuple(
+            block for block in translated.blocks if not isinstance(block, ImageBlock)
+        )
+        if len(source_blocks) == len(translated_blocks):
             for idx, (src_block, dst_block) in enumerate(
-                zip(source.blocks, translated.blocks, strict=True)
+                zip(source_blocks, translated_blocks, strict=True)
             ):
                 if not src_block.is_translatable or src_block.kind != dst_block.kind:
                     continue

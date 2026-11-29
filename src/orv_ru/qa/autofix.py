@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from orv_ru.domain.blocks import Block, MultiLineContainerBlock, SingleLineTextBlock
 from orv_ru.domain.chapter import Chapter
-from orv_ru.qa.models import AutoFixChange
+from orv_ru.qa.models import AutoFixChange, align_source_blocks
 
 _AMERICAN_QUOTE_DOT_RE = re.compile(r"([^\.\u2026])\.\»")
 _ASIAN_DOUBLE_ELLIPSIS_RE = re.compile(r"\u2026{2,}|(?<!\.)\.\.\.(?:\s*\.\.\.)+")
@@ -115,7 +115,7 @@ class TypographyAutoFixer:
                 )
             )
 
-        src_blocks = source.blocks if source is not None and len(source.blocks) == len(translated.blocks) else None
+        src_by_idx = align_source_blocks(source, translated)
         new_blocks: list[Block] = []
 
         for idx, block in enumerate(translated.blocks):
@@ -123,7 +123,7 @@ class TypographyAutoFixer:
                 new_blocks.append(block)
                 continue
 
-            src_block = src_blocks[idx] if src_blocks is not None and src_blocks[idx].kind == block.kind else None
+            src_block = src_by_idx.get(idx)
 
             if isinstance(block, SingleLineTextBlock):
                 src_line = src_block.plain_text() if isinstance(src_block, SingleLineTextBlock) else ""

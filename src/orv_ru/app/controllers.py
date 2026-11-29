@@ -27,8 +27,15 @@ from orv_ru.qa import (
     TypographyAutoFixer,
     build_suspects_payload,
 )
-from orv_ru.rendering import AssetResolver, EpubBookBuilder, HtmlBlockRenderer, StaticSiteBuilder
-from orv_ru.storage import FileSystemChapterRepository
+from orv_ru.rendering import (
+    AssetResolver,
+    EpubBookBuilder,
+    HtmlBlockRenderer,
+    IllustrationLoader,
+    StaticSiteBuilder,
+    SummaryLoader,
+)
+from orv_ru.storage import FileSystemChapterRepository, IllustratedChapterRepository
 from orv_ru.translation import (
     ChapterChunker,
     ChapterTranslationPipeline,
@@ -95,10 +102,13 @@ class WorkspaceController:
         validator = StructuralValidator()
 
         source_repo = FileSystemChapterRepository(entry.source_chapters, parser, serializer)
-        translated_repo = FileSystemChapterRepository(
-            entry.translated_chapters, parser, serializer
+        translated_repo = cls._build_translated_repository(cfg, entry, parser, serializer)
+        image_dirs = tuple(
+            path
+            for path in (cfg.paths.assets_images_local, cfg.paths.assets_images)
+            if path is not None
         )
-        asset_resolver = AssetResolver(cfg.paths.assets_images)
+        asset_resolver = AssetResolver(image_dirs)
         site_builder = StaticSiteBuilder(
             web_dir=web_dir,
             block_renderer=HtmlBlockRenderer(),
@@ -106,6 +116,7 @@ class WorkspaceController:
             words_per_minute=cfg.reader.words_per_minute,
             epub_source_dir=cfg.paths.epub_output,
             branding_dir=cfg.paths.assets_branding,
+            summaries_dir=cfg.paths.summaries,
         )
         epub_builder = EpubBookBuilder(asset_resolver=asset_resolver)
         return cls(
@@ -121,6 +132,19 @@ class WorkspaceController:
             serializer=serializer,
         )
 
+    @staticmethod
+    def _build_translated_repository(
+        config: AppConfig,
+        entry: StoryConfigEntry,
+        parser: OrvMarkupParser,
+        serializer: OrvMarkupSerializer,
+    ) -> ChapterRepository:
+        base = FileSystemChapterRepository(entry.translated_chapters, parser, serializer)
+        specs = IllustrationLoader.load_for_story(config.paths.illustrations, entry.story.slug)
+        if not specs:
+            return base
+        return IllustratedChapterRepository(base, specs)
+
     @property
     def active_story(self) -> StoryMetadata:
         return self._active_story
@@ -135,8 +159,8 @@ class WorkspaceController:
             source_repo=FileSystemChapterRepository(
                 entry.source_chapters, self._parser, self._serializer
             ),
-            translated_repo=FileSystemChapterRepository(
-                entry.translated_chapters, self._parser, self._serializer
+            translated_repo=self._build_translated_repository(
+                self._config, entry, self._parser, self._serializer
             ),
             validator=self._validator,
             site_builder=self._site_builder,
@@ -658,6 +682,42 @@ class WorkspaceController:
             chapters=chapters,
             output_file=output_file,
         )
+
+    def summary_status(self) -> dict[str, Any]:
+        """Return chapter recap coverage and missing chapter numbers for the active story."""
+        translated = self._translated_repo.list_chapter_numbers()
+        summaries = SummaryLoader.load_for_story(
+            self._config.paths.summaries, self._active_story.slug
+        )
+        missing = [n for n in translated if n not in summaries]
+        return {
+            "story_slug": self._active_story.slug,
+            "translated_count": len(translated),
+            "summaries_count": sum(1 for n in translated if n in summaries),
+            "missing_count": len(missing),
+            "next_missing": missing[:10],
+        }
+
+    def set_summary(self, chapter_number: int, text: str) -> dict[str, Any]:
+        """Validate target chapter existence and save a recap under `paths.summaries`."""
+        if self._config.paths.summaries is None:
+            raise ValueError("paths.summaries is not configured in config.toml")
+        if chapter_number not in set(self._translated_repo.list_chapter_numbers()):
+            raise FileNotFoundError(
+                f"Translated chapter {chapter_number}.txt does not exist for story '{self._active_story.slug}'."
+            )
+        out_path = SummaryLoader.save_summary(
+            self._config.paths.summaries,
+            self._active_story.slug,
+            chapter_number,
+            text,
+        )
+        return {
+            "story_slug": self._active_story.slug,
+            "chapter_number": chapter_number,
+            "output_path": str(out_path),
+            "chars": len(text.strip()),
+        }
 
     def _select_translation_targets(
         self,

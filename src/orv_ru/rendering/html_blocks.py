@@ -166,4 +166,12 @@ class HtmlBlockRenderer:
         assert isinstance(block, ImageBlock)
         src = f"{self._image_base_url}/{urlparse.quote(block.filename)}"
         alt = escape_inline_html(block.alt or "Иллюстрация")
-        return f'<div class="orv_image"><img src="{src}" alt="{alt}" loading="lazy"></div>'
+        caption = (
+            f'<p class="orv_image_caption">{escape_inline_html(block.alt)}</p>'
+            if block.alt
+            else ""
+        )
+        return (
+            f'<div class="orv_image"><img src="{src}" alt="{alt}" loading="lazy">'
+            f"{caption}</div>"
+        )

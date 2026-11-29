@@ -20,6 +20,9 @@ class PathsConfig:
     site_output: Path
     epub_output: Path
     assets_branding: Path | None = None
+    assets_images_local: Path | None = None
+    illustrations: Path | None = None
+    summaries: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -106,6 +109,9 @@ def load_config(path: Path) -> AppConfig:
 
     story = _parse_story_metadata(story_raw)
     raw_branding = paths_raw.get("assets_branding")
+    raw_local_images = paths_raw.get("assets_images_local")
+    raw_illustrations = paths_raw.get("illustrations")
+    raw_summaries = paths_raw.get("summaries")
     paths = PathsConfig(
         source_chapters=_resolve_path(base_dir, str(paths_raw["source_chapters"])),
         translated_chapters=_resolve_path(base_dir, str(paths_raw["translated_chapters"])),
@@ -114,6 +120,11 @@ def load_config(path: Path) -> AppConfig:
         site_output=_resolve_path(base_dir, str(paths_raw["site_output"])),
         epub_output=_resolve_path(base_dir, str(paths_raw["epub_output"])),
         assets_branding=_resolve_path(base_dir, str(raw_branding)) if raw_branding else None,
+        assets_images_local=(
+            _resolve_path(base_dir, str(raw_local_images)) if raw_local_images else None
+        ),
+        illustrations=_resolve_path(base_dir, str(raw_illustrations)) if raw_illustrations else None,
+        summaries=_resolve_path(base_dir, str(raw_summaries)) if raw_summaries else None,
     )
     reader = ReaderConfig(
         words_per_minute=words_per_minute,

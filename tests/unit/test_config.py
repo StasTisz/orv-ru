@@ -14,6 +14,8 @@ def test_load_project_config() -> None:
     assert cfg.reader.default_theme == "dark"
     assert cfg.paths.glossary == (project_root / "glossary/orv_glossary.toml").resolve()
     assert cfg.paths.translated_chapters == (project_root / "data/chapters/cont").resolve()
+    assert cfg.paths.assets_images_local == (project_root / "data/assets/images").resolve()
+    assert cfg.paths.illustrations == (project_root / "data/illustrations").resolve()
     assert (
         cfg.paths.assets_branding
         == (project_root / "../reference-orv-reader/website/assets").resolve()

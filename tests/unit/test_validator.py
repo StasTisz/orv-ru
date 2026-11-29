@@ -1,5 +1,6 @@
 from orv_ru.domain.blocks import (
     CoverBlock,
+    ImageBlock,
     ParagraphBlock,
     QuoteBlock,
     SystemMessageBlock,
@@ -93,3 +94,22 @@ def test_validate_translation_detects_all_structural_regressions() -> None:
     assert (3, "STRUCTURAL_SIGNATURE_MISMATCH") in by_idx
     assert (4, "BLOCK_KIND_MISMATCH") in by_idx
     assert all(i.severity == Severity.ERROR for i in rep_bad.errors)
+
+
+def test_validate_translation_allows_manifest_illustrations() -> None:
+    src = Chapter(
+        number=553,
+        title="553 Prologue",
+        blocks=(ParagraphBlock("Hello world."),),
+    )
+    dst = src.with_translated_content(
+        title="553 Пролог",
+        blocks=(
+            ParagraphBlock("Привет, мир."),
+            ImageBlock("art.jpg", "Каноническая иллюстрация — тест."),
+        ),
+    )
+
+    report = StructuralValidator().validate_translation(src, dst)
+    assert report.is_valid
+    assert report.issues == ()

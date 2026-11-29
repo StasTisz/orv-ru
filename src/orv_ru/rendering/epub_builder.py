@@ -57,6 +57,13 @@ p.orv_line {
   max-width: 100%;
   height: auto;
 }
+.orv_image_caption {
+  margin: 0.4em auto 1em;
+  max-width: 90%;
+  font-size: 0.78em;
+  line-height: 1.35;
+  text-align: center;
+}
 .orv_system, .orv_window, .orv_box {
   margin: 1em auto;
   padding: 0.7em 1em;
@@ -210,7 +217,15 @@ def _xhtml_asset(block: Block, ctx: _ChapterRenderCtx) -> str:
     alt = escape_inline_html(block.alt or "Иллюстрация", xhtml=True)
     if safe_name in ctx.embedded_images:
         src = f"images/{urlparse.quote(safe_name)}"
-        return f'<div class="{css_class}"><img src="{src}" alt="{alt}"/></div>'
+        caption = (
+            f'<p class="orv_image_caption">{escape_inline_html(block.alt, xhtml=True)}</p>'
+            if isinstance(block, ImageBlock) and block.alt
+            else ""
+        )
+        return (
+            f'<div class="{css_class}"><img src="{src}" alt="{alt}"/>'
+            f"{caption}</div>"
+        )
     return f'<p class="orv_line">[{alt}]</p>'
 
 

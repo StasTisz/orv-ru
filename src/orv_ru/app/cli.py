@@ -241,6 +241,22 @@ def _build_parser() -> argparse.ArgumentParser:
     serve_p = sub.add_parser("serve", parents=[sub_common], help="Preview built static site locally")
     serve_p.add_argument("--port", type=int, default=8080, help="HTTP port (default: 8080)")
 
+    sub.add_parser(
+        "summary-status",
+        parents=[sub_common],
+        help="Show chapter recap coverage and missing chapter numbers",
+    )
+
+    sum_set_p = sub.add_parser(
+        "set-summary",
+        parents=[sub_common],
+        help="Save a concise chapter recap for collapsible end-of-chapter display",
+    )
+    sum_set_p.add_argument("chapter", type=int, help="Target chapter number")
+    sum_src_grp = sum_set_p.add_mutually_exclusive_group(required=True)
+    sum_src_grp.add_argument("--text", type=str, default=None, help="Recap text directly")
+    sum_src_grp.add_argument("--file", type=Path, default=None, help="UTF-8 text file with recap")
+
     return parser
 
 
@@ -508,6 +524,33 @@ def _cmd_audit(args: argparse.Namespace, controller: WorkspaceController) -> int
     return 0 if ok else 1
 
 
+def _cmd_summary_status(args: argparse.Namespace, controller: WorkspaceController) -> int:
+    st = controller.summary_status()
+    _print_output(
+        st,
+        as_json=args.as_json,
+        text_lines=[
+            f"Пересказы ({st['story_slug']}): готово {st['summaries_count']} из {st['translated_count']}",
+            f"Осталось без пересказа: {st['missing_count']}",
+            f"Следующие без пересказа: {st['next_missing']}",
+        ],
+    )
+    return 0
+
+
+def _cmd_set_summary(args: argparse.Namespace, controller: WorkspaceController) -> int:
+    raw_text = args.file.read_text(encoding="utf-8") if args.file is not None else str(args.text)
+    res = controller.set_summary(args.chapter, raw_text)
+    _print_output(
+        res,
+        as_json=args.as_json,
+        text_lines=[
+            f"Пересказ главы {res['chapter_number']} сохранён ({res['chars']} симв.): {res['output_path']}"
+        ],
+    )
+    return 0
+
+
 def _cmd_serve(args: argparse.Namespace, controller: WorkspaceController) -> int:
     site_dir = controller.config.paths.site_output
     if not site_dir.is_dir():
@@ -537,6 +580,8 @@ _COMMAND_HANDLERS: dict[str, _CommandHandler] = {
     "translate": _cmd_translate,
     "build-site": _cmd_build_site,
     "build-epub": _cmd_build_epub,
+    "summary-status": _cmd_summary_status,
+    "set-summary": _cmd_set_summary,
     "serve": _cmd_serve,
 }
 

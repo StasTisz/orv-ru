@@ -14,6 +14,7 @@ from orv_ru.ports.renderer import SiteBuildReport
 from orv_ru.rendering.assets import AssetResolver
 from orv_ru.rendering.escaping import escape_inline_html, format_ru_words
 from orv_ru.rendering.html_blocks import HtmlBlockRenderer
+from orv_ru.rendering.summaries import SummaryLoader
 
 _BRANDING_FILES: tuple[str, ...] = (
     "background-stars.avif",
@@ -93,6 +94,7 @@ class StaticSiteBuilder:
         words_per_minute: int = 250,
         epub_source_dir: Path | None = None,
         branding_dir: Path | None = None,
+        summaries_dir: Path | None = None,
     ) -> None:
         self._web_dir = web_dir
         self._renderer = block_renderer
@@ -100,6 +102,7 @@ class StaticSiteBuilder:
         self._words_per_minute = words_per_minute
         self._epub_source_dir = epub_source_dir
         self._branding_dir = branding_dir
+        self._summaries_dir = summaries_dir
 
     def build(
         self,
@@ -482,6 +485,26 @@ class StaticSiteBuilder:
         if chapters:
             self._render_chapters(story, chapters, templates_dir, read_dir)
 
+    @staticmethod
+    def _render_chapter_recap(summary_text: str | None) -> str:
+        if not summary_text or not summary_text.strip():
+            return ""
+        raw_paragraphs = [p.strip() for p in summary_text.strip().splitlines() if p.strip()]
+        if not raw_paragraphs:
+            return ""
+        body_html = "".join(f"<p>{escape_inline_html(p)}</p>" for p in raw_paragraphs)
+        return (
+            '<section class="chapter-recap-wrap" aria-label="Пересказ главы">'
+            '<details class="chapter-recap">'
+            '<summary class="chapter-recap__summary">'
+            '<span class="chapter-recap__title">Пересказ главы</span>'
+            '<span class="chapter-recap__hint">Нажмите, чтобы развернуть</span>'
+            "</summary>"
+            f'<div class="chapter-recap__body">{body_html}</div>'
+            "</details>"
+            "</section>"
+        )
+
     def _render_chapters(
         self,
         story: StoryMetadata,
@@ -490,11 +513,13 @@ class StaticSiteBuilder:
         read_dir: Path,
     ) -> None:
         chapter_tpl = (templates_dir / "chapter.html").read_text(encoding="utf-8")
+        summaries = SummaryLoader.load_for_story(self._summaries_dir, story.slug)
 
         for idx, ch in enumerate(chapters):
             cover_html, body_html = self._renderer.render_chapter_body(
                 ch, words_per_minute=self._words_per_minute
             )
+            recap_html = self._render_chapter_recap(summaries.get(ch.number))
             if idx == 0:
                 prev_href = "../index.html"
                 prev_label = "Оглавление"
@@ -524,6 +549,7 @@ class StaticSiteBuilder:
                     "READ_TIME": str(ch.reading_time_minutes(self._words_per_minute)),
                     "COVER": cover_html,
                     "CONTENT": body_html,
+                    "CHAPTER_RECAP": recap_html,
                     "PREV_HREF": prev_href,
                     "PREV_LABEL": prev_label,
                     "PREV_SVG": prev_svg,

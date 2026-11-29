@@ -16,36 +16,44 @@ _MEDIA_TYPES: dict[str, str] = {
 
 
 class AssetResolver:
-    """Resolves referenced cover/illustration filenames against a local assets directory."""
+    """Resolves image filenames across ordered local and reference asset directories."""
 
-    def __init__(self, images_dir: Path | None) -> None:
-        self._images_dir = images_dir
+    def __init__(self, images_dir: Path | tuple[Path, ...] | None) -> None:
+        if images_dir is None:
+            self._images_dirs: tuple[Path, ...] = ()
+        elif isinstance(images_dir, Path):
+            self._images_dirs = (images_dir,)
+        else:
+            self._images_dirs = tuple(images_dir)
         self._stem_index: dict[str, Path] | None = None
 
     @property
     def images_dir(self) -> Path | None:
-        return self._images_dir
+        return self._images_dirs[0] if self._images_dirs else None
 
     def _get_stem_index(self) -> dict[str, Path]:
         if self._stem_index is None:
             index: dict[str, Path] = {}
-            if self._images_dir is not None and self._images_dir.is_dir():
-                for candidate in sorted(self._images_dir.iterdir()):
+            for directory in self._images_dirs:
+                if not directory.is_dir():
+                    continue
+                for candidate in sorted(directory.iterdir()):
                     if candidate.is_file() and candidate.suffix.lower() in _IMAGE_EXTENSIONS:
                         index.setdefault(candidate.stem.lower(), candidate)
             self._stem_index = index
         return self._stem_index
 
     def resolve(self, filename: str) -> Path | None:
-        """Resolve `filename` cleanly, falling back to a cached stem index if needed."""
-        if not filename or self._images_dir is None or not self._images_dir.is_dir():
+        """Resolve `filename` cleanly, preferring local assets over reference fallbacks."""
+        if not filename or not self._images_dirs:
             return None
 
-        # Strip directory components to prevent path traversal outside `images_dir`.
+        # Strip directory components to prevent path traversal outside configured roots.
         safe_name = Path(filename).name
-        direct = self._images_dir / safe_name
-        if direct.is_file():
-            return direct
+        for directory in self._images_dirs:
+            direct = directory / safe_name
+            if direct.is_file():
+                return direct
 
         return self._get_stem_index().get(Path(safe_name).stem.lower())
 

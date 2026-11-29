@@ -18,6 +18,7 @@ def test_epub_builder_spec_compliance_and_strict_xml(tmp_path: Path) -> None:
     images_dir = tmp_path / "imgs"
     images_dir.mkdir()
     (images_dir / "cover.jpg").write_bytes(b"jpg-bytes")
+    (images_dir / "art.jpg").write_bytes(b"art-bytes")
 
     story = StoryMetadata(
         slug="cont",
@@ -37,6 +38,7 @@ def test_epub_builder_spec_compliance_and_strict_xml(tmp_path: Path) -> None:
                 NoticeBlock("[1] Пояснение к тексту"),
                 SystemWindowBlock(("<!>[Окно]", "Строка")),
                 ImageBlock("missing.png", "Отсутствующая картинка"),
+                ImageBlock("art.jpg", "Каноническая иллюстрация — тест."),
             ),
         )
     ]
@@ -45,7 +47,7 @@ def test_epub_builder_spec_compliance_and_strict_xml(tmp_path: Path) -> None:
     report = EpubBookBuilder(AssetResolver(images_dir)).build(story, chapters, epub_path)
 
     assert report.chapters_built == 1
-    assert report.assets_embedded == 1
+    assert report.assets_embedded == 2
     assert report.missing_assets == ("missing.png",)
     assert epub_path.is_file()
 
@@ -65,9 +67,11 @@ def test_epub_builder_spec_compliance_and_strict_xml(tmp_path: Path) -> None:
         opf = zf.read("OEBPS/content.opf").decode("utf-8")
         assert "<dc:language>ru</dc:language>" in opf
         assert 'href="images/cover.jpg"' in opf
+        assert 'href="images/art.jpg"' in opf
         assert "missing.png" not in opf
 
         ch_xhtml = zf.read("OEBPS/ch_553.xhtml").decode("utf-8")
         assert "Пояснение к тексту" in ch_xhtml
         assert 'epub:type="endnotes"' in ch_xhtml
         assert "[Отсутствующая картинка]" in ch_xhtml
+        assert "Каноническая иллюстрация — тест." in ch_xhtml

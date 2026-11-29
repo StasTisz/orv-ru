@@ -7,7 +7,7 @@ from typing import Any
 from orv_ru.domain.blocks import Block
 from orv_ru.domain.chapter import Chapter
 from orv_ru.domain.validation import ValidationReport
-from orv_ru.qa.models import SuspectBlock
+from orv_ru.qa.models import SuspectBlock, align_source_blocks
 
 
 def _context_preview(blocks: tuple[Block, ...], idx: int | None) -> tuple[str, str]:
@@ -47,11 +47,7 @@ def extract_suspect_blocks(
         }
         grouped.setdefault(issue.block_index, []).append(payload)
 
-    src_blocks = (
-        source.blocks
-        if source is not None and len(source.blocks) == len(translated.blocks)
-        else None
-    )
+    src_by_idx = align_source_blocks(source, translated)
 
     suspects: list[SuspectBlock] = []
     for block_idx, issue_list in grouped.items():
@@ -63,7 +59,8 @@ def extract_suspect_blocks(
             block = translated.blocks[block_idx]
             kind = str(block.kind)
             dst_text = block.plain_text()
-            src_text = src_blocks[block_idx].plain_text() if src_blocks is not None else ""
+            src_blk = src_by_idx.get(block_idx)
+            src_text = src_blk.plain_text() if src_blk is not None else ""
 
         prev_ctx, next_ctx = _context_preview(translated.blocks, block_idx)
         suspects.append(

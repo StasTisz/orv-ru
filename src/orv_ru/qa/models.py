@@ -5,7 +5,26 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from orv_ru.domain.blocks import Block, ImageBlock
+from orv_ru.domain.chapter import Chapter
 from orv_ru.domain.validation import ValidationReport
+
+
+def align_source_blocks(source: Chapter | None, translated: Chapter) -> dict[int, Block]:
+    """Map translated block indices to corresponding source blocks, ignoring injected images."""
+    if source is None:
+        return {}
+    src_non_img = [b for b in source.blocks if not isinstance(b, ImageBlock)]
+    dst_non_img = [
+        (idx, b) for idx, b in enumerate(translated.blocks) if not isinstance(b, ImageBlock)
+    ]
+    if len(src_non_img) != len(dst_non_img):
+        return {}
+    return {
+        dst_idx: src_b
+        for (dst_idx, dst_b), src_b in zip(dst_non_img, src_non_img, strict=True)
+        if dst_b.kind == src_b.kind
+    }
 
 
 def _serialize_qa_report(rep: ValidationReport) -> dict[str, Any]:

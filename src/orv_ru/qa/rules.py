@@ -7,6 +7,7 @@ import re
 from orv_ru.domain.blocks import Block, BlockKind, NoticeBlock, ParagraphBlock
 from orv_ru.domain.chapter import Chapter
 from orv_ru.domain.validation import Severity, ValidationIssue, ValidationReport
+from orv_ru.qa.models import align_source_blocks
 
 _AMERICAN_QUOTE_DOT_RE = re.compile(r"[^\.\u2026]\.\»")
 _ASIAN_ELLIPSIS_RE = re.compile(r"\u2026{2,}|(?<![.?!\u2026])\.\.(?!\.)")
@@ -123,19 +124,13 @@ class QualityAuditor:
             issues=issues,
         )
 
-        src_blocks = (
-            source.blocks
-            if source is not None and len(source.blocks) == len(translated.blocks)
-            else None
-        )
+        src_by_idx = align_source_blocks(source, translated)
 
         for idx, block in enumerate(translated.blocks):
             if not block.is_translatable:
                 continue
 
-            src_block: Block | None = None
-            if src_blocks is not None and src_blocks[idx].kind == block.kind:
-                src_block = src_blocks[idx]
+            src_block = src_by_idx.get(idx)
 
             dst_text = block.plain_text()
             src_text = src_block.plain_text() if src_block is not None else None
