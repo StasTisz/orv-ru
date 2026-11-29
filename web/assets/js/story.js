@@ -124,10 +124,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const epReady = epChapters.length;
                 let badgeClass = 'is-planned';
-                let badgeText = `Скоро · ${epTotal} гл.`;
+                let badgeText = 'Скоро';
                 if (epReady === epTotal && epTotal > 0) {
                     badgeClass = 'is-done';
-                    badgeText = `${epReady}/${epTotal}`;
+                    badgeText = `${epTotal} гл.`;
                 } else if (epReady > 0) {
                     badgeClass = 'is-partial';
                     badgeText = `${epReady}/${epTotal}`;
@@ -170,10 +170,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             let arcBadgeClass = 'is-planned';
-            let arcBadgeText = `Скоро · ${arcTotal} гл.`;
+            let arcBadgeText = 'Скоро';
             if (arcReady === arcTotal && arcTotal > 0) {
                 arcBadgeClass = 'is-done';
-                arcBadgeText = `${arcReady}/${arcTotal} гл.`;
+                arcBadgeText = `${arcTotal} гл.`;
             } else if (arcReady > 0) {
                 arcBadgeClass = 'is-partial';
                 arcBadgeText = `${arcReady}/${arcTotal} гл.`;
