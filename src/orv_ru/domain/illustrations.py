@@ -29,11 +29,7 @@ class IllustrationSpec:
     def caption(self) -> str:
         label = _CLASSIFICATION_LABELS[self.classification]
         description = self.description.strip().rstrip(".")
-        parts = [f"{label} — {description}."]
-        if self.artist:
-            parts.append(f"Художник: {self.artist.strip()}.")
-        parts.append(f"Источник: {self.source_url.strip()}")
-        return " ".join(parts)
+        return f"{label} — {description}"
 
     def image_block(self) -> ImageBlock:
         return ImageBlock(filename=self.filename, alt=self.caption())

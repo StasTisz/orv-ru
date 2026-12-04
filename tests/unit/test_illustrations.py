@@ -59,8 +59,8 @@ def test_illustration_loader_validates_and_labels_entries(tmp_path: Path) -> Non
 
     specs = IllustrationLoader.load_for_story(tmp_path, "cont")
     assert [spec.filename for spec in specs] == ["canonical.jpg", "fan.jpg"]
-    assert specs[0].caption().startswith("Каноническая иллюстрация —")
-    assert "Художник: Artist" in specs[1].caption()
+    assert specs[0].caption() == "Каноническая иллюстрация — Официальный арт"
+    assert specs[1].caption() == "Пользовательская иллюстрация — Фанатский арт"
 
     manifest.write_text(
         json.dumps(
