@@ -1,12 +1,12 @@
 # 📖 `orv-ru` — Читалка и платформа перевода «Всеведущего читателя»
 
-[![Live Demo](https://img.shields.io/badge/Live_Site-orv--ru.pages.dev-blue?style=for-the-badge&logo=cloudflare)](https://orv-ru.pages.dev/)
+[![Live Demo](https://img.shields.io/badge/Live_Site-GitHub_Pages-blue?style=for-the-badge&logo=github)](https://stastisz.github.io/orv-ru/)
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Type Checking](https://img.shields.io/badge/mypy-100%25_strict-brightgreen?style=for-the-badge)](https://mypy-lang.org/)
+[![Type Checking](https://img.shields.io/badge/mypy-strict-brightgreen?style=for-the-badge)](https://mypy-lang.org/)
 [![Code Style](https://img.shields.io/badge/code%20style-ruff-black?style=for-the-badge)](https://github.com/astral-sh/ruff)
-[![Cloudflare Pages](https://img.shields.io/badge/Deploy-Cloudflare_Pages-orange?style=for-the-badge&logo=cloudflare)](https://pages.cloudflare.com/)
+[![GitHub Pages](https://img.shields.io/badge/Deploy-GitHub_Pages-222222?style=for-the-badge&logo=githubpages)](https://pages.github.com/)
 
-> 🚀 **Открыть сайт онлайн:** [**https://orv-ru.pages.dev/**](https://orv-ru.pages.dev/)
+> 🚀 **Открыть сайт онлайн:** [**https://stastisz.github.io/orv-ru/**](https://stastisz.github.io/orv-ru/)
 
 ---
 
@@ -47,7 +47,7 @@
 
 ## 📖 Возможности читалки
 
-* 🌐 **Чтение в браузере:** [**https://orv-ru.pages.dev/**](https://orv-ru.pages.dev/) — адаптивный интерфейс для мобильных устройств, планшетов и десктопа.
+* 🌐 **Чтение в браузере:** [**https://stastisz.github.io/orv-ru/**](https://stastisz.github.io/orv-ru/) — адаптивный интерфейс для мобильных устройств, планшетов и десктопа.
 * 🎨 **13 цветовых тем:** От светлых и мягкой сепии до глубоких ночных (включая **OLED Midnight** с настоящим черным фоном для экономии заряда аккумулятора).
 * 🔤 **Персонализация текста:** Выбор гарнитуры шрифта, регулировка размера текста, межстрочного интервала и ширины полосы чтения.
 * 📑 **Живой поиск и навигация:** Мгновенная фильтрация глав по номеру и названию, удобное переключение стрелками на клавиатуре (`←` / `→`) и экранными кнопками.
@@ -60,8 +60,8 @@
 
 ## ⚙️ Программная реализация и архитектура
 
-### 1. Архитектурный подход (Clean / Hexagonal Architecture)
-Проект написан на **чистом Python 3.11+ без сторонних runtime-фреймворков** и следует принципам **Hexagonal Architecture (Ports & Adapters)**, **GRASP** и **SOLID**:
+### 1. Модульная структура и изоляция слоёв
+Проект написан на **чистом Python 3.11+ без сторонних runtime-фреймворков** и чётко разделён на независимое ядро и сменные адаптеры ввода-вывода:
 
 ```text
        [ CLI / Скрипты автоматизации / Контроллеры ]
@@ -78,12 +78,12 @@
               └───────────┬───────────┘
                           ▼
               ┌───────────────────────┐
-              │        domain/        │  ◀── Чистое ООП-ядро (0 зависимостей от I/O)
+              │        domain/        │  ◀── Чистое доменное ядро (без зависимостей от I/O)
               └───────────────────────┘
 ```
 
-* **Изолированное доменное ядро (`domain/`):** Сущности `Chapter`, `Block`, `StoryMetadata` и `ValidationReport` полностью отделены от файловой системы, сети и библиотек отображения. Бизнес-логика покрыта быстрыми юнит-тестами, исполняющимися в оперативной памяти.
-* **Слабая связанность (Low Coupling):** Все адаптеры взаимодействуют с ядром через контракты (`typing.Protocol`), что позволяет легко заменять парсеры, хранилища или шаблонизаторы.
+* **Изолированное доменное ядро (`domain/`):** Сущности `Chapter`, `Block`, `StoryMetadata` и `ValidationReport` полностью отделены от файловой системы, сети и библиотек отображения. Логика покрыта быстрыми юнит-тестами, исполняющимися в оперативной памяти.
+* **Взаимодействие через протоколы:** Все адаптеры работают с ядром через контракты (`typing.Protocol`), что позволяет независимо менять парсеры, хранилища или генераторы форматов.
 
 ### 2. AST-парсер и структурная валидация
 * **100% Round-Trip:** Парсер разбирает специализированную текстовую разметку глав в типизированное абстрактное синтаксическое дерево (AST) и гарантирует обратную сборку без потерь.
@@ -104,10 +104,10 @@
 * **Сайт:** Генерация быстрого статического сайта со встроенными метатегами, OpenGraph, PWA-манифестом, сервис-воркером и динамической фильтрацией глав.
 * **EPUB 3:** Упаковка валидных книг с поддержкой спецификации `epub:type="endnotes"`, корректным деревом TOC и встроенными стилями системных окон.
 
-### 6. Надежность и Serverless-развертывание
-* **Строгая типизация:** 100% покрытие аннотациями типов, проверка `mypy --strict` (0 ошибок на 39 файлах).
-* **Тестирование:** Комплект из 45+ тестов на `pytest` выполняется за **< 1 секунды**.
-* **Zero-Cost Деплой:** Размещение в **Cloudflare Pages** обеспечивает глобальный CDN, поддержку HTTP/2, мгновенную загрузку и нулевые затраты на поддержку сервера ($0 / месяц).
+### 6. Надежность и автоматическая публикация
+* **Строгая типизация:** Аннотации типов по всей кодовой базе (`mypy --strict`).
+* **Тестирование:** Набор из **66** юнит- и интеграционных тестов на `pytest` выполняется за **~1.2 секунды**.
+* **Деплой без сервера:** Автоматическая сборка и публикация в **GitHub Pages** через GitHub Actions (доступна без VPN), с поддержкой статического хостинга с нулевыми затратами на сервер.
 
 ---
 
@@ -140,9 +140,10 @@ PYTHONPATH=src python3 -m orv_ru serve --port 8080
 # Доступно по адресу: http://localhost:8080
 ```
 
-### 4. Публикация в Cloudflare Pages
+### 4. Публикация в GitHub Pages
 ```bash
-# Деплой готовой сборки в облако (2–3 секунды)
+# Автоматически через GitHub Actions при пуше в main (.github/workflows/pages.yml)
+# либо вручную в Cloudflare Pages (альтернативное зеркало):
 npx wrangler pages deploy output/site --project-name=orv-ru
 ```
 
@@ -176,7 +177,6 @@ orv-ru/
 ---
 
 ## 🔗 Полезные ссылки
-- **Сайт читалки:** [https://orv-ru.pages.dev/](https://orv-ru.pages.dev/)
-- **Архитектурный манифест:** [`ARCHITECTURE.md`](ARCHITECTURE.md)
+- **Сайт читалки:** [https://stastisz.github.io/orv-ru/](https://stastisz.github.io/orv-ru/)
 - **Руководство для переводчиков:** [`AGENTS.md`](AGENTS.md)
 - **Канонический глоссарий:** [`glossary/orv_glossary.toml`](glossary/orv_glossary.toml)
