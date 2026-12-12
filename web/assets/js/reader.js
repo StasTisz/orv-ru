@@ -200,7 +200,7 @@
         document.getElementById('open-chapters-btn').addEventListener('click', () => {
             openDrawer('chapters-drawer');
             if (!loadedChapters) {
-                fetch(titlesUrl)
+                fetch(titlesUrl, { cache: 'no-cache' })
                     .then((res) => (res.ok ? res.json() : Promise.reject(res.statusText)))
                     .then((data) => {
                         loadedChapters = data.slice().sort((a, b) => a.number - b.number);

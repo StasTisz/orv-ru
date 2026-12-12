@@ -228,13 +228,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    fetch(metaUrl)
+    fetch(metaUrl, { cache: 'no-cache' })
         .then((res) => (res.ok ? res.json() : Promise.reject(res.statusText)))
         .then((meta) => {
             const metaBox = document.getElementById('story-meta');
             if (metaBox) {
                 const countText =
-                    meta.source_chapters !== undefined && meta.source_chapters !== meta.chapters
+                    meta.source_chapters > 0 && meta.source_chapters !== meta.chapters
                         ? `${meta.chapters} (всего ${meta.source_chapters})`
                         : `${meta.chapters}`;
                 metaBox.innerHTML = `
@@ -247,11 +247,11 @@ document.addEventListener('DOMContentLoaded', () => {
         })
         .catch(() => {});
 
-    const chaptersReq = fetch(chaptersUrl)
+    const chaptersReq = fetch(chaptersUrl, { cache: 'no-cache' })
         .then((res) => (res.ok ? res.json() : Promise.reject(res.statusText)))
         .catch(() => []);
     const arcsReq = arcsUrl
-        ? fetch(arcsUrl)
+        ? fetch(arcsUrl, { cache: 'no-cache' })
               .then((res) => (res.ok ? res.json() : null))
               .catch(() => null)
         : Promise.resolve(null);
