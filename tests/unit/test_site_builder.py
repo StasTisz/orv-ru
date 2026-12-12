@@ -255,3 +255,66 @@ def test_site_builder_renders_summary_only_chapters_when_translation_is_missing(
     assert '<details class="chapter-recap">' in ch553_html
     assert "Полный перевод только готовится" not in ch553_html
 
+
+def test_site_builder_renders_covers_and_illustrations_for_summary_only_chapters(
+    tmp_path: Path,
+) -> None:
+    images_dir = tmp_path / "src_images"
+    images_dir.mkdir()
+    (images_dir / "cov1.jpg").write_bytes(b"cover-bytes")
+    (images_dir / "art3.jpg").write_bytes(b"art-bytes")
+
+    summaries_dir = tmp_path / "summaries"
+    (summaries_dir / "orv").mkdir(parents=True)
+    (summaries_dir / "orv" / "1.txt").write_text("Пересказ первой главы.", encoding="utf-8")
+    (summaries_dir / "orv" / "3.txt").write_text("Пересказ третьей главы.", encoding="utf-8")
+
+    ill_dir = tmp_path / "illustrations"
+    ill_dir.mkdir()
+    (ill_dir / "orv_source_media.json").write_text(
+        json.dumps({"schema_version": 1, "items": [{"chapter": 1, "kind": "cover", "filename": "cov1.jpg"}]}),
+        encoding="utf-8",
+    )
+    (ill_dir / "orv.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "illustrations": [
+                    {
+                        "chapter": 3,
+                        "after_block_index": 0,
+                        "filename": "art3.jpg",
+                        "classification": "fan",
+                        "description": "Ким Докча в метро",
+                        "artist": "test_artist",
+                        "source_url": "https://example.com/art3",
+                    }
+                ],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    orv_meta = StoryMetadata("orv", "Основная история", "ORV", "Sing Shong", "ru", "Завершён")
+    builder = StaticSiteBuilder(
+        web_dir=Path(__file__).resolve().parents[2] / "web",
+        block_renderer=HtmlBlockRenderer(),
+        asset_resolver=AssetResolver(images_dir),
+        summaries_dir=summaries_dir,
+        illustrations_dir=ill_dir,
+    )
+    out_dir = tmp_path / "ill_site"
+    report = builder.build(orv_meta, [], out_dir)
+
+    assert report.chapters_built == 2
+    assert report.assets_copied == 2
+    assert report.missing_assets == ()
+
+    ch1_html = (out_dir / "stories" / "orv" / "read" / "ch_1.html").read_text(encoding="utf-8")
+    assert '<div class="orv_cover"><img src="../../../assets/images/cov1.jpg"' in ch1_html
+    ch3_html = (out_dir / "stories" / "orv" / "read" / "ch_3.html").read_text(encoding="utf-8")
+    assert '<div class="orv_image"><img src="../../../assets/images/art3.jpg"' in ch3_html
+    assert "Пользовательская иллюстрация — Ким Докча в метро" in ch3_html
+
+

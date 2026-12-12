@@ -15,6 +15,7 @@ from orv_ru.rendering.arcs import ArcLoader
 from orv_ru.rendering.assets import AssetResolver
 from orv_ru.rendering.escaping import escape_inline_html, format_ru_words
 from orv_ru.rendering.html_blocks import HtmlBlockRenderer
+from orv_ru.rendering.illustrations import IllustrationLoader
 from orv_ru.rendering.summaries import SummaryLoader
 
 _BRANDING_FILES: tuple[str, ...] = (
@@ -97,6 +98,7 @@ class StaticSiteBuilder:
         branding_dir: Path | None = None,
         summaries_dir: Path | None = None,
         arcs_dir: Path | None = None,
+        illustrations_dir: Path | None = None,
     ) -> None:
         self._web_dir = web_dir
         self._renderer = block_renderer
@@ -106,6 +108,7 @@ class StaticSiteBuilder:
         self._branding_dir = branding_dir
         self._summaries_dir = summaries_dir
         self._arcs_dir = arcs_dir
+        self._illustrations_dir = illustrations_dir
 
     def build(
         self,
@@ -549,16 +552,53 @@ class StaticSiteBuilder:
             return ordered, set()
 
         arcs = ArcLoader.load_for_story(self._arcs_dir, story_slug)
-        placeholders = [
-            Chapter(
-                number=num,
-                title=self._resolve_summary_chapter_title(num, arcs),
-                blocks=(),
+        specs = IllustrationLoader.load_for_story(self._illustrations_dir, story_slug)
+        source_media = self._load_source_media(story_slug)
+
+        placeholders: list[Chapter] = []
+        for num in missing_nums:
+            media_blocks: list[CoverBlock | ImageBlock] = list(source_media.get(num, ()))
+            for spec in specs:
+                if spec.chapter == num:
+                    media_blocks.append(spec.image_block())
+            placeholders.append(
+                Chapter(
+                    number=num,
+                    title=self._resolve_summary_chapter_title(num, arcs),
+                    blocks=tuple(media_blocks),
+                )
             )
-            for num in missing_nums
-        ]
         merged = sorted([*ordered, *placeholders], key=lambda c: c.number)
         return merged, set(missing_nums)
+
+    def _load_source_media(
+        self,
+        story_slug: str,
+    ) -> dict[int, list[CoverBlock | ImageBlock]]:
+        """Load canonical embedded cover/image blocks for untranslated chapters."""
+        if self._illustrations_dir is None:
+            return {}
+        media_path = (
+            self._illustrations_dir / f"{story_slug}_source_media.json"
+            if self._illustrations_dir.is_dir()
+            else self._illustrations_dir.parent / f"{story_slug}_source_media.json"
+        )
+        if not media_path.is_file():
+            return {}
+        raw = json.loads(media_path.read_text(encoding="utf-8"))
+        by_chapter: dict[int, list[CoverBlock | ImageBlock]] = {}
+        for item in raw.get("items", []):
+            ch_num = item.get("chapter")
+            kind = item.get("kind")
+            filename = item.get("filename")
+            if not isinstance(ch_num, int) or not isinstance(filename, str) or not filename:
+                continue
+            if kind == "cover":
+                by_chapter.setdefault(ch_num, []).append(CoverBlock(filename=filename, alt=""))
+            elif kind == "img":
+                alt = str(item.get("caption") or "Каноническая иллюстрация")
+                by_chapter.setdefault(ch_num, []).append(ImageBlock(filename=filename, alt=alt))
+        return by_chapter
 
     @staticmethod
     def _resolve_summary_chapter_title(chapter_number: int, arcs: tuple) -> str:
@@ -613,14 +653,21 @@ class StaticSiteBuilder:
         for idx, ch in enumerate(chapters):
             is_summary_only = ch.number in summary_only
             if is_summary_only:
-                cover_html = ""
+                cover_html = self._renderer.render_cover(ch.cover)
                 title_escaped = escape_inline_html(ch.title)
-                body_html = (
+                images_html = "\n".join(
+                    self._renderer.render(b) for b in ch.blocks if isinstance(b, ImageBlock)
+                )
+                body_parts = [
                     '<div class="orv_title">'
                     f"<h1>{title_escaped}</h1>"
                     '<div class="orv_wordcount">Полный перевод только готовится</div>'
-                    "</div>\n<hr>"
-                )
+                    "</div>"
+                ]
+                if images_html:
+                    body_parts.append(images_html)
+                body_parts.append("<hr>")
+                body_html = "\n".join(body_parts)
                 chapter_desc = f"Полный перевод только готовится | {story.title}"
             else:
                 cover_html, body_html = self._renderer.render_chapter_body(

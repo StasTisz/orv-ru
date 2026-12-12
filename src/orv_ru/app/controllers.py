@@ -125,6 +125,7 @@ class WorkspaceController:
             branding_dir=cfg.paths.assets_branding,
             summaries_dir=cfg.paths.summaries,
             arcs_dir=cfg.paths.arcs,
+            illustrations_dir=cfg.paths.illustrations,
         )
         epub_builder = EpubBookBuilder(asset_resolver=asset_resolver)
         return cls(
