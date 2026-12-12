@@ -183,3 +183,75 @@ def test_site_builder_builds_three_story_tabs_with_empty_states(tmp_path: Path) 
         assert (out_dir / "assets" / "media" / "covers" / f"{slug}.webp").is_file()
         assert (out_dir / "meta" / f"{slug}.json").is_file()
         assert (out_dir / "meta" / f"{slug}_meta.json").is_file()
+
+
+def test_site_builder_renders_summary_only_chapters_when_translation_is_missing(
+    tmp_path: Path,
+) -> None:
+    images_dir = tmp_path / "src_images"
+    images_dir.mkdir()
+    summaries_dir = tmp_path / "summaries"
+    (summaries_dir / "orv").mkdir(parents=True)
+    (summaries_dir / "orv" / "1.txt").write_text("Ким Докча читает роман.", encoding="utf-8")
+    (summaries_dir / "orv" / "2.txt").write_text("Ким Докча едет в метро.", encoding="utf-8")
+    (summaries_dir / "cont").mkdir(parents=True)
+    (summaries_dir / "cont" / "553.txt").write_text("Ли Хакхён получает сообщение.", encoding="utf-8")
+
+    arcs_dir = tmp_path / "arcs"
+    arcs_dir.mkdir()
+    (arcs_dir / "orv.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "arcs": [
+                    {
+                        "id": "arc_1",
+                        "title": "Том I",
+                        "subtitle": "Главы 1–2",
+                        "start": 1,
+                        "end": 6,
+                        "episodes": [
+                            {"id": "ep_00", "title": "Пролог. Три способа", "start": 1, "end": 1},
+                            {"id": "ep_01", "title": "Эпизод 1. Платное начало", "start": 2, "end": 6},
+                        ],
+                    }
+                ],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    orv_meta = StoryMetadata("orv", "Основная история", "ORV", "Sing Shong", "ru", "Завершён")
+    cont_meta = StoryMetadata("cont", "Побочная история", "ORV Sequel", "Sing Shong", "ru", "Онгоинг")
+    cont_ch = Chapter(number=553, title="553 Пролог", blocks=(ParagraphBlock("Переведённый текст."),))
+
+    builder = StaticSiteBuilder(
+        web_dir=Path(__file__).resolve().parents[2] / "web",
+        block_renderer=HtmlBlockRenderer(),
+        asset_resolver=AssetResolver(images_dir),
+        summaries_dir=summaries_dir,
+        arcs_dir=arcs_dir,
+    )
+    out_dir = tmp_path / "summary_site"
+    report = builder.build_collection([(orv_meta, []), (cont_meta, [cont_ch])], out_dir)
+
+    assert report.chapters_built == 3
+
+    orv_index = (out_dir / "stories" / "orv" / "index.html").read_text(encoding="utf-8")
+    assert "./read/ch_1.html" in orv_index
+    assert "1 Пролог. Три способа" in orv_index
+    assert "2 Эпизод 1. Платное начало (1)" in orv_index
+
+    ch1_html = (out_dir / "stories" / "orv" / "read" / "ch_1.html").read_text(encoding="utf-8")
+    assert "<h1>1 Пролог. Три способа</h1>" in ch1_html
+    assert "Полный перевод только готовится" in ch1_html
+    assert '<details class="chapter-recap" open>' in ch1_html
+    assert "Ким Докча читает роман." in ch1_html
+    assert 'href="./ch_2.html"' in ch1_html
+
+    # Translated chapter still renders its recap collapsed by default
+    ch553_html = (out_dir / "stories" / "cont" / "read" / "ch_553.html").read_text(encoding="utf-8")
+    assert '<details class="chapter-recap">' in ch553_html
+    assert "Полный перевод только готовится" not in ch553_html
+

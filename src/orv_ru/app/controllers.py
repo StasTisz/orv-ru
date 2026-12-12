@@ -841,16 +841,14 @@ class WorkspaceController:
         """Validate target chapter existence and save a recap under `paths.summaries`."""
         if self._config.paths.summaries is None:
             raise ValueError("paths.summaries is not configured in config.toml")
-        if chapter_number not in set(self._translated_repo.list_chapter_numbers()):
+        translated_set = set(self._translated_repo.list_chapter_numbers())
+        source_set = set(self._source_repo.list_chapter_numbers())
+        if chapter_number not in translated_set and chapter_number not in source_set:
             raise FileNotFoundError(
-                f"Translated chapter {chapter_number}.txt does not exist for story '{self._active_story.slug}'."
+                f"Chapter {chapter_number} does not exist in source or translated directories for story '{self._active_story.slug}'."
             )
-        src = (
-            self._source_repo.load(chapter_number)
-            if chapter_number in set(self._source_repo.list_chapter_numbers())
-            else None
-        )
-        dst = self._translated_repo.load(chapter_number)
+        src = self._source_repo.load(chapter_number) if chapter_number in source_set else None
+        dst = self._translated_repo.load(chapter_number) if chapter_number in translated_set else None
         report = self._summary_auditor.audit_summary(
             chapter_number,
             text,

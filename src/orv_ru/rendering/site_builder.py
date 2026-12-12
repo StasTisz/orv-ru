@@ -132,9 +132,12 @@ class StaticSiteBuilder:
         if not stories:
             raise ValueError("At least one story is required to build a static site.")
 
-        ordered_stories = [
-            (story, sorted(chapters, key=lambda c: c.number)) for story, chapters in stories
-        ]
+        ordered_stories = []
+        summary_only_by_slug: dict[str, set[int]] = {}
+        for story, chapters in stories:
+            merged, summary_only_nums = self._merge_summary_chapters(story.slug, chapters)
+            ordered_stories.append((story, merged))
+            summary_only_by_slug[story.slug] = summary_only_nums
         primary = self._select_primary(ordered_stories, primary_slug)
         all_chapters = [ch for _story, chs in ordered_stories for ch in chs]
 
@@ -167,6 +170,7 @@ class StaticSiteBuilder:
                 templates_dir,
                 output_dir,
                 source_chapters=src_total,
+                summary_only_nums=summary_only_by_slug.get(story.slug, set()),
             )
 
         return SiteBuildReport(
@@ -467,6 +471,7 @@ class StaticSiteBuilder:
         output_dir: Path,
         *,
         source_chapters: int | None = None,
+        summary_only_nums: set[int] | None = None,
     ) -> None:
         story_dir = output_dir / "stories" / story.slug
         story_dir.mkdir(parents=True, exist_ok=True)
@@ -522,19 +527,67 @@ class StaticSiteBuilder:
         read_dir = story_dir / "read"
         read_dir.mkdir(parents=True, exist_ok=True)
         if chapters:
-            self._render_chapters(story, chapters, templates_dir, read_dir)
+            self._render_chapters(
+                story,
+                chapters,
+                templates_dir,
+                read_dir,
+                summary_only_nums=summary_only_nums or set(),
+            )
+
+    def _merge_summary_chapters(
+        self,
+        story_slug: str,
+        chapters: list[Chapter],
+    ) -> tuple[list[Chapter], set[int]]:
+        """Append placeholder chapters for recaps that do not yet have a full translation."""
+        ordered = sorted(chapters, key=lambda c: c.number)
+        translated_nums = {ch.number for ch in ordered}
+        summaries = SummaryLoader.load_for_story(self._summaries_dir, story_slug)
+        missing_nums = sorted(num for num in summaries if num not in translated_nums)
+        if not missing_nums:
+            return ordered, set()
+
+        arcs = ArcLoader.load_for_story(self._arcs_dir, story_slug)
+        placeholders = [
+            Chapter(
+                number=num,
+                title=self._resolve_summary_chapter_title(num, arcs),
+                blocks=(),
+            )
+            for num in missing_nums
+        ]
+        merged = sorted([*ordered, *placeholders], key=lambda c: c.number)
+        return merged, set(missing_nums)
 
     @staticmethod
-    def _render_chapter_recap(summary_text: str | None) -> str:
+    def _resolve_summary_chapter_title(chapter_number: int, arcs: tuple) -> str:
+        """Build a readable chapter title from arc/episode metadata when translation is absent."""
+        for arc in arcs:
+            for ep in arc.episodes:
+                if ep.start <= chapter_number <= ep.end:
+                    if ep.start == ep.end:
+                        return f"{chapter_number} {ep.title}"
+                    part = chapter_number - ep.start + 1
+                    return f"{chapter_number} {ep.title} ({part})"
+        return f"Глава {chapter_number}"
+
+    @staticmethod
+    def _render_chapter_recap(
+        summary_text: str | None,
+        *,
+        open_by_default: bool = False,
+    ) -> str:
         if not summary_text or not summary_text.strip():
             return ""
         raw_paragraphs = [p.strip() for p in summary_text.strip().splitlines() if p.strip()]
         if not raw_paragraphs:
             return ""
         body_html = "".join(f"<p>{escape_inline_html(p)}</p>" for p in raw_paragraphs)
+        open_attr = " open" if open_by_default else ""
         return (
             '<section class="chapter-recap-wrap" aria-label="Пересказ главы">'
-            '<details class="chapter-recap">'
+            f'<details class="chapter-recap"{open_attr}>'
             '<summary class="chapter-recap__summary">'
             '<span class="chapter-recap__title">Пересказ главы</span>'
             '<span class="chapter-recap__hint">Нажмите, чтобы развернуть</span>'
@@ -550,15 +603,36 @@ class StaticSiteBuilder:
         chapters: list[Chapter],
         templates_dir: Path,
         read_dir: Path,
+        *,
+        summary_only_nums: set[int] | None = None,
     ) -> None:
         chapter_tpl = (templates_dir / "chapter.html").read_text(encoding="utf-8")
         summaries = SummaryLoader.load_for_story(self._summaries_dir, story.slug)
+        summary_only = summary_only_nums or set()
 
         for idx, ch in enumerate(chapters):
-            cover_html, body_html = self._renderer.render_chapter_body(
-                ch, words_per_minute=self._words_per_minute
+            is_summary_only = ch.number in summary_only
+            if is_summary_only:
+                cover_html = ""
+                title_escaped = escape_inline_html(ch.title)
+                body_html = (
+                    '<div class="orv_title">'
+                    f"<h1>{title_escaped}</h1>"
+                    '<div class="orv_wordcount">Полный перевод только готовится</div>'
+                    "</div>\n<hr>"
+                )
+                chapter_desc = f"Полный перевод только готовится | {story.title}"
+            else:
+                cover_html, body_html = self._renderer.render_chapter_body(
+                    ch, words_per_minute=self._words_per_minute
+                )
+                word_label = format_ru_words(ch.word_count)
+                read_mins = ch.reading_time_minutes(self._words_per_minute)
+                chapter_desc = f"{word_label} · ~{read_mins} мин чтения | {story.title}"
+            recap_html = self._render_chapter_recap(
+                summaries.get(ch.number),
+                open_by_default=is_summary_only,
             )
-            recap_html = self._render_chapter_recap(summaries.get(ch.number))
             if idx == 0:
                 prev_href = "../index.html"
                 prev_label = "Оглавление"
@@ -584,8 +658,7 @@ class StaticSiteBuilder:
                     "STORY_SLUG": escape_inline_html(story.slug),
                     "STORY_TITLE": escape_inline_html(story.title),
                     "CHAPTER_NUMBER": str(ch.number),
-                    "WORD_COUNT_LABEL": escape_inline_html(format_ru_words(ch.word_count)),
-                    "READ_TIME": str(ch.reading_time_minutes(self._words_per_minute)),
+                    "CHAPTER_DESCRIPTION": escape_inline_html(chapter_desc),
                     "COVER": cover_html,
                     "CONTENT": body_html,
                     "CHAPTER_RECAP": recap_html,
