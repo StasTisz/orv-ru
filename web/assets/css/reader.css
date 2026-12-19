@@ -25,15 +25,24 @@ body {
 
 /* Top Navbar */
 .menu {
+    position: fixed;
     top: 0;
-    z-index: 3;
+    left: 0;
+    right: 0;
+    z-index: 10;
     display: flex;
     justify-content: flex-end;
     align-items: center;
     background-color: var(--nav);
     width: 100%;
     height: fit-content;
-    position: static;
+    transform: translateY(-100%);
+    transition: transform 220ms ease;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+.menu.menu--visible {
+    transform: translateY(0);
 }
 
 .menu a:first-child {
@@ -72,6 +81,7 @@ body {
     justify-content: center;
     align-items: center;
     width: 100%;
+    padding-top: var(--menu-height, 56px);
 }
 
 .orv_cover,

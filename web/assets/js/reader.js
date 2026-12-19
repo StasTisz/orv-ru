@@ -131,10 +131,51 @@
         });
         form.addEventListener('reset', () => setTimeout(applySettings, 0));
 
+        // Top navbar: visible at top, toggleable by tapping anywhere on screen
+        const menuBar = document.getElementById('menu-bar');
+        const TOP_SHOW_THRESHOLD = 48;
+        let menuPinnedOpen = false;
+        let lastScrollY = window.scrollY;
+
+        function syncMenuHeight() {
+            if (menuBar) {
+                document.documentElement.style.setProperty('--menu-height', `${menuBar.offsetHeight}px`);
+            }
+        }
+
+        function setMenuVisible(visible) {
+            if (menuBar) {
+                menuBar.classList.toggle('menu--visible', visible);
+            }
+        }
+
+        function updateMenuForScroll() {
+            const currentY = window.scrollY;
+            if (currentY <= TOP_SHOW_THRESHOLD) {
+                menuPinnedOpen = false;
+                setMenuVisible(true);
+            } else if (menuPinnedOpen && Math.abs(currentY - lastScrollY) > 12) {
+                menuPinnedOpen = false;
+                setMenuVisible(false);
+            } else if (!menuPinnedOpen) {
+                setMenuVisible(false);
+            }
+            lastScrollY = currentY;
+        }
+
+        if (menuBar) {
+            syncMenuHeight();
+            updateMenuForScroll();
+            window.addEventListener('resize', syncMenuHeight);
+            window.addEventListener('scroll', updateMenuForScroll, { passive: true });
+        }
+
         // Restore scroll position & persist debounced scroll
         const savedScroll = window.OrvStorage.getSavedScroll(slug, chapterNumber);
         if (savedScroll !== undefined && savedScroll !== null) {
             window.scrollTo(0, parseInt(savedScroll, 10));
+            lastScrollY = window.scrollY;
+            updateMenuForScroll();
         }
 
         const saveScroll = () => window.OrvStorage.recordScrollPosition(slug, chapterNumber, window.scrollY);
@@ -171,6 +212,36 @@
 
         if (backdrop) {
             backdrop.addEventListener('click', closeAllDrawers);
+        }
+
+        function isDrawerOpen() {
+            return drawers.some((d) => {
+                const node = document.getElementById(d);
+                return node && node.style.display === 'flex';
+            });
+        }
+
+        if (menuBar) {
+            document.addEventListener('click', (e) => {
+                if (isDrawerOpen()) return;
+                const selection = window.getSelection && window.getSelection();
+                if (selection && selection.toString().length > 0) return;
+                const target = e.target;
+                if (
+                    target &&
+                    target.closest &&
+                    target.closest('a, button, input, select, textarea, label, summary, .menu, .drawer, .drawer-backdrop')
+                ) {
+                    return;
+                }
+                if (window.scrollY <= TOP_SHOW_THRESHOLD) {
+                    setMenuVisible(true);
+                    return;
+                }
+                menuPinnedOpen = !menuPinnedOpen;
+                lastScrollY = window.scrollY;
+                setMenuVisible(menuPinnedOpen);
+            });
         }
 
         let loadedChapters = null;
