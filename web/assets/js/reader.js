@@ -215,13 +215,46 @@
         document.getElementById('open-settings-btn').addEventListener('click', () => openDrawer('settings-drawer'));
         document.getElementById('open-download-btn').addEventListener('click', () => openDrawer('download-drawer'));
         document.getElementById('print-page-btn').addEventListener('click', () => window.print());
-        document.getElementById('fullscreen-btn').addEventListener('click', () => {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(() => {});
-            } else {
-                document.exitFullscreen().catch(() => {});
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+        const fullscreenIconPath = document.getElementById('fullscreen-icon-path');
+        const FULLSCREEN_ENTER_PATH = 'M120-120v-200h80v120h120v80H120Zm520 0v-80h120v-120h80v200H640ZM120-640v-200h200v80H200v120h-80Zm640 0v-120H640v-80h200v200h-80Z';
+        const FULLSCREEN_EXIT_PATH = 'M240-120v-120H120v-80h200v200h-80Zm400 0v-200h200v80H720v120h-80ZM120-640v-80h120v-120h80v200H120Zm520 0v-200h80v120h120v80H640Z';
+
+        function isFullscreen() {
+            return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        }
+
+        function updateFullscreenBtn() {
+            const active = isFullscreen();
+            if (fullscreenIconPath) {
+                fullscreenIconPath.setAttribute('d', active ? FULLSCREEN_EXIT_PATH : FULLSCREEN_ENTER_PATH);
             }
-        });
+            if (fullscreenBtn) {
+                fullscreenBtn.setAttribute('title', active ? 'Выйти из полноэкранного режима' : 'На весь экран');
+                fullscreenBtn.setAttribute('aria-label', active ? 'Выйти из полноэкранного режима' : 'Полноэкранный режим');
+                fullscreenBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            }
+        }
+
+        if (fullscreenBtn) {
+            fullscreenBtn.addEventListener('click', () => {
+                if (!isFullscreen()) {
+                    const el = document.documentElement;
+                    if (el.requestFullscreen) {
+                        el.requestFullscreen().catch(() => {});
+                    } else if (el.webkitRequestFullscreen) {
+                        el.webkitRequestFullscreen();
+                    }
+                } else if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            });
+            document.addEventListener('fullscreenchange', updateFullscreenBtn);
+            document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+            updateFullscreenBtn();
+        }
         document.querySelectorAll('[data-close]').forEach((btn) => {
             btn.addEventListener('click', closeAllDrawers);
         });
