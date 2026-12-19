@@ -75,7 +75,8 @@ def test_pipeline_smoke_on_real_edge_case_chapters(tmp_path: Path) -> None:
         for target in _LOCAL_ASSET_ATTR_RE.findall(html_text):
             if target.startswith(("http://", "https://", "#", "/", "mailto:")) or "downloads/" in target:
                 continue
-            resolved = (page.parent / urlparse.unquote(target)).resolve()
+            clean_target = urlparse.urlsplit(target).path
+            resolved = (page.parent / urlparse.unquote(clean_target)).resolve()
             assert resolved.is_file() and resolved.stat().st_size > 0, (
                 f"Broken local reference {target!r} in {page}"
             )

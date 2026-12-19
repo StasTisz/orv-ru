@@ -140,6 +140,13 @@
         let menuToggledAt = 0;
         let progressRaf = null;
 
+        function getScrollY() {
+            const doc = document.documentElement;
+            const body = document.body;
+            const se = document.scrollingElement || doc;
+            return Math.max(0, window.scrollY || window.pageYOffset || (se ? se.scrollTop : 0) || (body ? body.scrollTop : 0) || 0);
+        }
+
         function syncMenuHeight() {
             if (menuBar) {
                 document.documentElement.style.setProperty('--menu-height', `${menuBar.offsetHeight}px`);
@@ -158,14 +165,16 @@
             progressRaf = window.requestAnimationFrame(() => {
                 progressRaf = null;
                 const doc = document.documentElement;
-                const maxScroll = doc.scrollHeight - window.innerHeight;
-                const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+                const body = document.body;
+                const scrollHeight = Math.max(doc.scrollHeight || 0, body ? body.scrollHeight || 0 : 0);
+                const maxScroll = scrollHeight - window.innerHeight;
+                const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, getScrollY() / maxScroll)) : 0;
                 progressBar.style.transform = `scaleY(${ratio.toFixed(4)})`;
             });
         }
 
         function updateMenuForScroll() {
-            const currentY = window.scrollY;
+            const currentY = getScrollY();
             if (currentY <= TOP_SHOW_THRESHOLD) {
                 menuPinnedOpen = false;
                 setMenuVisible(true);
@@ -198,11 +207,11 @@
         const savedScroll = window.OrvStorage.getSavedScroll(slug, chapterNumber);
         if (savedScroll !== undefined && savedScroll !== null) {
             window.scrollTo(0, parseInt(savedScroll, 10));
-            menuPinScrollY = window.scrollY;
+            menuPinScrollY = getScrollY();
             updateMenuForScroll();
         }
 
-        const saveScroll = () => window.OrvStorage.recordScrollPosition(slug, chapterNumber, window.scrollY);
+        const saveScroll = () => window.OrvStorage.recordScrollPosition(slug, chapterNumber, getScrollY());
         window.addEventListener('scroll', debounce(saveScroll, 500));
         window.addEventListener('beforeunload', saveScroll);
 
@@ -253,18 +262,20 @@
             function shouldIgnoreToggle(target) {
                 const selection = window.getSelection && window.getSelection();
                 if (selection && selection.toString().length > 0) return true;
-                if (target && target.closest && target.closest(INTERACTIVE_SELECTOR)) return true;
+                const el = target && target.nodeType === 1 ? target : (target && target.parentElement);
+                if (el && el.closest && el.closest(INTERACTIVE_SELECTOR)) return true;
                 return false;
             }
 
             function toggleMenuFromTap(target) {
                 if (isDrawerOpen() || shouldIgnoreToggle(target)) return;
-                if (window.scrollY <= TOP_SHOW_THRESHOLD) {
+                const currentY = getScrollY();
+                if (currentY <= TOP_SHOW_THRESHOLD) {
                     setMenuVisible(true);
                     return;
                 }
                 menuPinnedOpen = !menuPinnedOpen;
-                menuPinScrollY = window.scrollY;
+                menuPinScrollY = currentY;
                 menuToggledAt = Date.now();
                 setMenuVisible(menuPinnedOpen);
             }
@@ -287,6 +298,10 @@
                 if (Math.abs(t.clientX - touchStart.x) > 10 || Math.abs(t.clientY - touchStart.y) > 10) {
                     touchStart = null;
                 }
+            }, { passive: true });
+
+            document.addEventListener('touchcancel', () => {
+                touchStart = null;
             }, { passive: true });
 
             document.addEventListener('touchend', (e) => {
