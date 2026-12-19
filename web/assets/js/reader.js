@@ -133,9 +133,12 @@
 
         // Top navbar: visible at top, toggleable by tapping anywhere on screen
         const menuBar = document.getElementById('menu-bar');
+        const progressBar = document.getElementById('scroll-progress-bar');
         const TOP_SHOW_THRESHOLD = 48;
         let menuPinnedOpen = false;
-        let lastScrollY = window.scrollY;
+        let menuPinScrollY = window.scrollY;
+        let menuToggledAt = 0;
+        let progressRaf = null;
 
         function syncMenuHeight() {
             if (menuBar) {
@@ -149,32 +152,53 @@
             }
         }
 
+        function updateScrollProgress() {
+            if (!progressBar) return;
+            if (progressRaf !== null) return;
+            progressRaf = window.requestAnimationFrame(() => {
+                progressRaf = null;
+                const doc = document.documentElement;
+                const maxScroll = doc.scrollHeight - window.innerHeight;
+                const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+                progressBar.style.transform = `scaleY(${ratio.toFixed(4)})`;
+            });
+        }
+
         function updateMenuForScroll() {
             const currentY = window.scrollY;
             if (currentY <= TOP_SHOW_THRESHOLD) {
                 menuPinnedOpen = false;
                 setMenuVisible(true);
-            } else if (menuPinnedOpen && Math.abs(currentY - lastScrollY) > 12) {
-                menuPinnedOpen = false;
-                setMenuVisible(false);
-            } else if (!menuPinnedOpen) {
+            } else if (menuPinnedOpen) {
+                if (Date.now() - menuToggledAt > 400 && Math.abs(currentY - menuPinScrollY) > 40) {
+                    menuPinnedOpen = false;
+                    setMenuVisible(false);
+                }
+            } else {
                 setMenuVisible(false);
             }
-            lastScrollY = currentY;
+            updateScrollProgress();
         }
 
-        if (menuBar) {
+        if (menuBar || progressBar) {
             syncMenuHeight();
             updateMenuForScroll();
-            window.addEventListener('resize', syncMenuHeight);
+            window.addEventListener('resize', () => {
+                syncMenuHeight();
+                updateScrollProgress();
+            });
+            window.addEventListener('load', updateScrollProgress);
             window.addEventListener('scroll', updateMenuForScroll, { passive: true });
+            document.querySelectorAll('details.chapter-recap').forEach((el) => {
+                el.addEventListener('toggle', updateScrollProgress);
+            });
         }
 
         // Restore scroll position & persist debounced scroll
         const savedScroll = window.OrvStorage.getSavedScroll(slug, chapterNumber);
         if (savedScroll !== undefined && savedScroll !== null) {
             window.scrollTo(0, parseInt(savedScroll, 10));
-            lastScrollY = window.scrollY;
+            menuPinScrollY = window.scrollY;
             updateMenuForScroll();
         }
 
@@ -222,25 +246,67 @@
         }
 
         if (menuBar) {
-            document.addEventListener('click', (e) => {
-                if (isDrawerOpen()) return;
+            const INTERACTIVE_SELECTOR = 'a, button, input, select, textarea, label, summary, .menu, .drawer, .drawer-backdrop';
+            let lastTouchHandledAt = 0;
+            let touchStart = null;
+
+            function shouldIgnoreToggle(target) {
                 const selection = window.getSelection && window.getSelection();
-                if (selection && selection.toString().length > 0) return;
-                const target = e.target;
-                if (
-                    target &&
-                    target.closest &&
-                    target.closest('a, button, input, select, textarea, label, summary, .menu, .drawer, .drawer-backdrop')
-                ) {
-                    return;
-                }
+                if (selection && selection.toString().length > 0) return true;
+                if (target && target.closest && target.closest(INTERACTIVE_SELECTOR)) return true;
+                return false;
+            }
+
+            function toggleMenuFromTap(target) {
+                if (isDrawerOpen() || shouldIgnoreToggle(target)) return;
                 if (window.scrollY <= TOP_SHOW_THRESHOLD) {
                     setMenuVisible(true);
                     return;
                 }
                 menuPinnedOpen = !menuPinnedOpen;
-                lastScrollY = window.scrollY;
+                menuPinScrollY = window.scrollY;
+                menuToggledAt = Date.now();
                 setMenuVisible(menuPinnedOpen);
+            }
+
+            document.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) {
+                    touchStart = null;
+                    return;
+                }
+                const t = e.touches[0];
+                touchStart = { x: t.clientX, y: t.clientY, time: Date.now() };
+            }, { passive: true });
+
+            document.addEventListener('touchmove', (e) => {
+                if (!touchStart || e.touches.length !== 1) {
+                    touchStart = null;
+                    return;
+                }
+                const t = e.touches[0];
+                if (Math.abs(t.clientX - touchStart.x) > 10 || Math.abs(t.clientY - touchStart.y) > 10) {
+                    touchStart = null;
+                }
+            }, { passive: true });
+
+            document.addEventListener('touchend', (e) => {
+                if (!touchStart || e.changedTouches.length !== 1) {
+                    touchStart = null;
+                    return;
+                }
+                const start = touchStart;
+                touchStart = null;
+                const t = e.changedTouches[0];
+                const dt = Date.now() - start.time;
+                if (dt > 350) return;
+                if (Math.abs(t.clientX - start.x) > 10 || Math.abs(t.clientY - start.y) > 10) return;
+                lastTouchHandledAt = Date.now();
+                toggleMenuFromTap(e.target);
+            }, { passive: true });
+
+            document.addEventListener('click', (e) => {
+                if (Date.now() - lastTouchHandledAt < 500) return;
+                toggleMenuFromTap(e.target);
             });
         }
 

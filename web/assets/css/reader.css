@@ -16,11 +16,48 @@
     box-sizing: border-box;
 }
 
+html,
+body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
 body {
     overflow-x: hidden;
     width: 100%;
     background-color: var(--body-background);
     color: var(--text-secondary);
+}
+
+/* Right-Edge Reading Progress Bar */
+.scroll-progress {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 4px;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 9;
+    pointer-events: none;
+    background: rgba(128, 128, 128, 0.14);
+}
+
+.scroll-progress__bar {
+    width: 100%;
+    height: 100%;
+    background-color: var(--icon-color);
+    opacity: 0.78;
+    transform-origin: top center;
+    transform: scaleY(0);
+    will-change: transform;
+    border-radius: 0 0 2px 2px;
 }
 
 /* Top Navbar */
@@ -82,6 +119,7 @@ body {
     align-items: center;
     width: 100%;
     padding-top: var(--menu-height, 56px);
+    -webkit-tap-highlight-color: transparent;
 }
 
 .orv_cover,
@@ -375,6 +413,7 @@ body {
 
 @media print {
     .menu,
+    .scroll-progress,
     .drawer,
     .drawer-backdrop,
     .chapter-recap-wrap,
