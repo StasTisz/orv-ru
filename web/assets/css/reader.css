@@ -32,6 +32,10 @@ body::-webkit-scrollbar {
     background: transparent !important;
 }
 
+html {
+    background-color: var(--body-background);
+}
+
 body {
     overflow-x: clip;
     width: 100%;
@@ -76,6 +80,9 @@ body {
     background-color: var(--nav);
     width: 100%;
     height: fit-content;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
     transform: translateY(-100%);
     pointer-events: none;
     transition: transform 220ms ease;

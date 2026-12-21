@@ -101,6 +101,17 @@
             document.body.style.fontSize = `${rawFontSize / 3}px`;
             document.body.style.fontWeight = fontWeight;
 
+            const cs = getComputedStyle(document.body);
+            const bgColor = cs.getPropertyValue('--body-background').trim();
+            const navColor = cs.getPropertyValue('--nav').trim();
+            if (bgColor) {
+                document.documentElement.style.backgroundColor = bgColor;
+            }
+            const themeMeta = document.querySelector('meta[name="theme-color"]');
+            if (themeMeta && navColor) {
+                themeMeta.setAttribute('content', navColor);
+            }
+
             const savedSettings = {
                 theme: themeKey,
                 font,
@@ -393,7 +404,9 @@
                 if (!isFullscreen()) {
                     const el = document.documentElement;
                     if (el.requestFullscreen) {
-                        el.requestFullscreen().catch(() => {});
+                        el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {
+                            el.requestFullscreen().catch(() => {});
+                        });
                     } else if (el.webkitRequestFullscreen) {
                         el.webkitRequestFullscreen();
                     }
