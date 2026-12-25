@@ -1,6 +1,7 @@
 from orv_ru.domain.blocks import (
     CoverBlock,
     ImageBlock,
+    NoticeBlock,
     ParagraphBlock,
     QuoteBlock,
     SystemMessageBlock,
@@ -113,3 +114,36 @@ def test_validate_translation_allows_manifest_illustrations() -> None:
     report = StructuralValidator().validate_translation(src, dst)
     assert report.is_valid
     assert report.issues == ()
+
+
+def test_validate_translation_allows_dropped_notice_but_rejects_dropped_paragraph() -> None:
+    src = Chapter(
+        number=601,
+        title="601 Test",
+        blocks=(
+            ParagraphBlock("Before."),
+            NoticeBlock("[1] Translator note."),
+            ParagraphBlock("After."),
+        ),
+    )
+    dst_dropped_notice = src.with_translated_content(
+        title="601 Тест",
+        blocks=(
+            ParagraphBlock("До."),
+            ParagraphBlock("После."),
+        ),
+    )
+    rep_ok = StructuralValidator().validate_translation(src, dst_dropped_notice)
+    assert rep_ok.is_valid
+    assert rep_ok.issues == ()
+
+    dst_dropped_para = src.with_translated_content(
+        title="601 Тест",
+        blocks=(
+            NoticeBlock("[1] Примечание."),
+            ParagraphBlock("После."),
+        ),
+    )
+    rep_bad = StructuralValidator().validate_translation(src, dst_dropped_para)
+    assert not rep_bad.is_valid
+    assert "BLOCK_COUNT_MISMATCH" in {i.code for i in rep_bad.errors}

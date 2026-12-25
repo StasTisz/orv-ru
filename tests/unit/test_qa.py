@@ -226,3 +226,44 @@ default_theme = "dark"
     assert imp_res["accepted"] is True
     assert len(imp_res["qa_fixes"]) >= 1
     assert "«Мир»." in (tr_dir / "2.txt").read_text(encoding="utf-8")
+
+
+def test_qa_title_dot_english_lv_camelcase_and_dropped_notice_alignment() -> None:
+    from orv_ru.qa.models import align_source_blocks
+
+    src = Chapter(
+        number=650,
+        title="650. Episode 19",
+        blocks=(
+            ParagraphBlock("Start."),
+            NoticeBlock("[1] EN note with Kyrgios."),
+            ParagraphBlock("Stats: [Strength Lv.30] and LiteraryGirl64."),
+            ParagraphBlock("Princemaker77: hello world"),
+            ParagraphBlock("ID: strawberry1137"),
+        ),
+    )
+    dst = Chapter(
+        number=650,
+        title="650. Эпизод 19",
+        blocks=(
+            ParagraphBlock("Начало."),
+            ParagraphBlock("Статы: [Сила Lv.30] и LiteraryGirl64."),
+            ParagraphBlock("Princemaker77: привет"),
+            ParagraphBlock("ID: strawberry1137"),
+        ),
+    )
+
+    aligned = align_source_blocks(src, dst)
+    assert aligned[0].plain_text() == "Start."
+    assert aligned[1].plain_text() == "Stats: [Strength Lv.30] and LiteraryGirl64."
+
+    rep = QualityAuditor().audit_chapter(dst, src)
+    codes_by_block = {(i.block_index, i.code) for i in rep.issues}
+    assert (None, "TITLE_NUMBER_DOT") in codes_by_block
+    assert (1, "ENGLISH_LV_MARKER") in codes_by_block
+    assert (1, "UNTRANSLATED_LATIN_LEAK") in codes_by_block
+    assert not any(i.block_index in (2, 3) and i.code == "UNTRANSLATED_LATIN_LEAK" for i in rep.issues)
+
+    fixed = TypographyAutoFixer().fix_chapter(dst, src)
+    assert fixed.chapter.title == "650 Эпизод 19"
+    assert "[Сила ур. 30]" in fixed.chapter.blocks[1].plain_text()

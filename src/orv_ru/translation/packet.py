@@ -9,6 +9,7 @@ from orv_ru.domain.blocks import (
     Block,
     BlockKind,
     MultiLineContainerBlock,
+    NoticeBlock,
     SingleLineTextBlock,
     count_br_tags,
 )
@@ -185,6 +186,9 @@ def apply_payload(source: Chapter, payload: TranslatedPayload) -> Chapter:
         if idx not in by_index:
             raise TranslationError(f"Missing translated content for block_index {idx}.")
         lines = by_index[idx]
+
+        if isinstance(block, NoticeBlock) and len(lines) == 1 and lines[0].strip() in ("", "__DROP__"):
+            continue
 
         if isinstance(block, MultiLineContainerBlock):
             new_blocks.append(block.with_lines(lines))

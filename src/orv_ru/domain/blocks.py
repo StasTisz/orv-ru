@@ -284,3 +284,37 @@ class BlankLineBlock(Block):
 
     def structural_signature(self) -> tuple[object, ...]:
         return (self.kind,)
+
+
+def align_blocks_allowing_dropped_notices(
+    source_blocks: tuple[Block, ...] | list[Block],
+    translated_blocks: tuple[Block, ...] | list[Block],
+) -> list[tuple[int, Block, int, Block]] | None:
+    """Align non-image blocks 1:1 while allowing dropped source `NoticeBlock`s.
+
+    Returns a list of `(src_pos, src_block, dst_pos, dst_block)` pairs, or `None`
+    when alignment fails (extra translated blocks or a non-notice block dropped).
+    """
+    if len(source_blocks) == len(translated_blocks):
+        return [
+            (pos, src_b, pos, dst_b)
+            for pos, (src_b, dst_b) in enumerate(
+                zip(source_blocks, translated_blocks, strict=True)
+            )
+        ]
+    if len(translated_blocks) > len(source_blocks):
+        return None
+
+    aligned: list[tuple[int, Block, int, Block]] = []
+    j = 0
+    for i, src_b in enumerate(source_blocks):
+        if j < len(translated_blocks) and src_b.kind == translated_blocks[j].kind:
+            aligned.append((i, src_b, j, translated_blocks[j]))
+            j += 1
+        elif isinstance(src_b, NoticeBlock):
+            continue
+        else:
+            return None
+    if j != len(translated_blocks):
+        return None
+    return aligned

@@ -75,6 +75,10 @@ _RU_NEGATION_RE = re.compile(
 
 # 4+ consecutive lowercase English words usually indicate an untranslated English phrase.
 _LATIN_RUN_RE = re.compile(r"\b[a-z]{3,}(?:\s+[a-z]{2,}){3,}\b")
+# CamelCase English identifiers like `LiteraryGirl64` (chat handles ending in `:` and `ID: ...` are exempt).
+_CAMEL_LATIN_LEAK_RE = re.compile(r"(?<!ID: )\b[A-Z][a-z]{2,}[A-Z][a-z]{2,}\d*\b(?!\s*:)")
+_TITLE_NUMBER_DOT_RE = re.compile(r"^\d+\.\s+")
+_ENGLISH_LV_RE = re.compile(r"\bLv\.\s*\d+")
 
 _SENTENCE_SPLIT_RE = re.compile(r"(?<!\.\.)[.!?…]+(?:\s+|$)")
 
@@ -227,6 +231,24 @@ class QualityAuditor:
                     block_index=block_index,
                 )
             )
+        if block_index is None and _TITLE_NUMBER_DOT_RE.match(dst_text):
+            issues.append(
+                ValidationIssue(
+                    code="TITLE_NUMBER_DOT",
+                    severity=Severity.WARNING,
+                    message="Лишняя точка после номера главы в `<title>` (ожидается '650 Эпизод...', без точки).",
+                    block_index=block_index,
+                )
+            )
+        if _ENGLISH_LV_RE.search(dst_text):
+            issues.append(
+                ValidationIssue(
+                    code="ENGLISH_LV_MARKER",
+                    severity=Severity.WARNING,
+                    message="Английское обозначение уровня 'Lv.' вместо русского 'ур.'.",
+                    block_index=block_index,
+                )
+            )
         if (
             not is_container
             and _LEAKED_TAG_PREFIX_RE.match(dst_text)
@@ -357,20 +379,31 @@ class QualityAuditor:
     ) -> None:
         clean = _strip_br(dst_text)
         match = _LATIN_RUN_RE.search(clean)
-        if not match:
-            return
-        # Ignore if source and target share the exact English snippet (e.g. intentional song lyric/app id).
-        snippet = match.group(0)
-        if src_text is not None and snippet in src_text and len(snippet) < 28:
-            return
-        issues.append(
-            ValidationIssue(
-                code="UNTRANSLATED_LATIN_LEAK",
-                severity=Severity.WARNING,
-                message=f"Подозрение на непереведённый английский фрагмент: '{snippet}'.",
-                block_index=block_index,
+        if match:
+            snippet = match.group(0)
+            if not (src_text is not None and snippet in src_text and len(snippet) < 28):
+                issues.append(
+                    ValidationIssue(
+                        code="UNTRANSLATED_LATIN_LEAK",
+                        severity=Severity.WARNING,
+                        message=f"Подозрение на непереведённый английский фрагмент: '{snippet}'.",
+                        block_index=block_index,
+                    )
+                )
+                return
+
+        camel_match = _CAMEL_LATIN_LEAK_RE.search(clean)
+        if camel_match:
+            snippet = camel_match.group(0)
+            # Ignore chat handle prefix like `Princemaker77:` or ID lines (handled by regex lookaround).
+            issues.append(
+                ValidationIssue(
+                    code="UNTRANSLATED_LATIN_LEAK",
+                    severity=Severity.WARNING,
+                    message=f"Подозрение на непереведённый английский идентификатор: '{snippet}'.",
+                    block_index=block_index,
+                )
             )
-        )
 
     @staticmethod
     def _check_source_parity(

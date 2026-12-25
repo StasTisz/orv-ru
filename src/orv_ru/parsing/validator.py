@@ -8,6 +8,7 @@ from orv_ru.domain.blocks import (
     ImageBlock,
     ParagraphBlock,
     SystemWindowBlock,
+    align_blocks_allowing_dropped_notices,
 )
 from orv_ru.domain.chapter import Chapter
 from orv_ru.domain.validation import Severity, ValidationIssue, ValidationReport
@@ -98,7 +99,8 @@ class StructuralValidator:
             block for block in translated.blocks if not isinstance(block, ImageBlock)
         )
 
-        if len(source_blocks) != len(translated_blocks):
+        aligned = align_blocks_allowing_dropped_notices(source_blocks, translated_blocks)
+        if aligned is None:
             issues.append(
                 ValidationIssue(
                     code="BLOCK_COUNT_MISMATCH",
@@ -110,19 +112,17 @@ class StructuralValidator:
                 )
             )
         else:
-            for idx, (src_block, dst_block) in enumerate(
-                zip(source_blocks, translated_blocks, strict=True)
-            ):
+            for _, src_block, dst_idx, dst_block in aligned:
                 if src_block.kind != dst_block.kind:
                     issues.append(
                         ValidationIssue(
                             code="BLOCK_KIND_MISMATCH",
                             severity=Severity.ERROR,
                             message=(
-                                f"Block {idx} kind mismatch: expected {src_block.kind}, "
+                                f"Block {dst_idx} kind mismatch: expected {src_block.kind}, "
                                 f"got {dst_block.kind}."
                             ),
-                            block_index=idx,
+                            block_index=dst_idx,
                         )
                     )
                     continue
@@ -133,11 +133,11 @@ class StructuralValidator:
                             code="STRUCTURAL_SIGNATURE_MISMATCH",
                             severity=Severity.ERROR,
                             message=(
-                                f"Block {idx} ({src_block.kind}) structural invariant changed: "
+                                f"Block {dst_idx} ({src_block.kind}) structural invariant changed: "
                                 f"{src_block.structural_signature()} != "
                                 f"{dst_block.structural_signature()}."
                             ),
-                            block_index=idx,
+                            block_index=dst_idx,
                         )
                     )
 
@@ -150,8 +150,8 @@ class StructuralValidator:
                         ValidationIssue(
                             code="EMPTY_TRANSLATED_BLOCK",
                             severity=Severity.ERROR,
-                            message=f"Block {idx} ({src_block.kind}) became empty after translation.",
-                            block_index=idx,
+                            message=f"Block {dst_idx} ({src_block.kind}) became empty after translation.",
+                            block_index=dst_idx,
                         )
                     )
 

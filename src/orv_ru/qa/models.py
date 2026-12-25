@@ -5,24 +5,27 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from orv_ru.domain.blocks import Block, ImageBlock
+from orv_ru.domain.blocks import Block, ImageBlock, align_blocks_allowing_dropped_notices
 from orv_ru.domain.chapter import Chapter
 from orv_ru.domain.validation import ValidationReport
 
 
 def align_source_blocks(source: Chapter | None, translated: Chapter) -> dict[int, Block]:
-    """Map translated block indices to corresponding source blocks, ignoring injected images."""
+    """Map translated block indices to corresponding source blocks, ignoring injected images and dropped notices."""
     if source is None:
         return {}
     src_non_img = [b for b in source.blocks if not isinstance(b, ImageBlock)]
     dst_non_img = [
         (idx, b) for idx, b in enumerate(translated.blocks) if not isinstance(b, ImageBlock)
     ]
-    if len(src_non_img) != len(dst_non_img):
+    aligned = align_blocks_allowing_dropped_notices(
+        src_non_img, [b for _, b in dst_non_img]
+    )
+    if aligned is None:
         return {}
     return {
-        dst_idx: src_b
-        for (dst_idx, dst_b), src_b in zip(dst_non_img, src_non_img, strict=True)
+        dst_non_img[dst_pos][0]: src_b
+        for _, src_b, dst_pos, dst_b in aligned
         if dst_b.kind == src_b.kind
     }
 

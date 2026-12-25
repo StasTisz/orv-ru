@@ -6,6 +6,7 @@ from orv_ru.domain.blocks import (
     DividerBlock,
     GenericBoxBlock,
     ImageBlock,
+    NoticeBlock,
     ParagraphBlock,
     QuoteBlock,
     SystemWindowBlock,
@@ -100,3 +101,31 @@ def test_apply_payload_rejects_missing_or_non_translatable_indices() -> None:
     )
     with pytest.raises(TranslationError, match="Missing translated content"):
         apply_payload(src, missing_item)
+
+
+def test_apply_payload_drops_empty_or_drop_marker_notice_blocks() -> None:
+    src = Chapter(
+        number=633,
+        title="633 Test",
+        blocks=(
+            ParagraphBlock("Intro."),
+            NoticeBlock("[1] EN translator note."),
+            NoticeBlock("[2] Another note."),
+            ParagraphBlock("Outro."),
+        ),
+    )
+    payload = TranslatedPayload.from_dict(
+        {
+            "chapter_number": 633,
+            "title": "633 Тест",
+            "items": [
+                {"block_index": 0, "lines": ["Введение."]},
+                {"block_index": 1, "lines": [""]},
+                {"block_index": 2, "lines": ["__DROP__"]},
+                {"block_index": 3, "lines": ["Финал."]},
+            ],
+        }
+    )
+    dst = apply_payload(src, payload)
+    assert len(dst.blocks) == 2
+    assert [b.plain_text() for b in dst.blocks] == ["Введение.", "Финал."]

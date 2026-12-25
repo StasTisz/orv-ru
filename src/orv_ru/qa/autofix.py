@@ -18,6 +18,8 @@ _SPACED_HYPHEN_RE = re.compile(r"(\S)\s+-\s+(\S)")
 _MULTI_SPACE_RE = re.compile(r" {2,}")
 _BR_SPLIT_RE = re.compile(r"(<br\s*/?>)", re.IGNORECASE)
 _LEAKED_TAG_PREFIX_RE = re.compile(r"^\s*(?:<!>|<@>|<#>|<&>|<\?>|<list>)\s*")
+_TITLE_NUMBER_DOT_RE = re.compile(r"^(\d+)\.\s+")
+_ENGLISH_LV_RE = re.compile(r"\bLv\.\s*(\d+)")
 
 
 def _has_intentional_spacing(source_text: str) -> bool:
@@ -50,6 +52,11 @@ def _fix_segment(text: str, *, allow_multi_spaces: bool) -> tuple[str, tuple[str
     updated = _SPACED_HYPHEN_RE.sub(r"\1 — \2", updated)
     if updated != cur:
         applied.append("HYPHEN_TO_EM_DASH")
+        cur = updated
+
+    updated = _ENGLISH_LV_RE.sub(r"ур. \1", cur)
+    if updated != cur:
+        applied.append("NORMALIZE_LV_TO_RU")
         cur = updated
 
     if not allow_multi_spaces:
@@ -104,12 +111,19 @@ class TypographyAutoFixer:
         changes: list[AutoFixChange] = []
 
         src_title = source.title if source is not None else ""
-        fixed_title, title_rules = fix_line_typography(translated.title, source_line=src_title)
+        title_candidate = translated.title
+        extra_title_rules: list[str] = []
+        title_no_dot = _TITLE_NUMBER_DOT_RE.sub(r"\1 ", title_candidate, count=1)
+        if title_no_dot != title_candidate:
+            title_candidate = title_no_dot
+            extra_title_rules.append("TITLE_NUMBER_DOT")
+        fixed_title, title_rules = fix_line_typography(title_candidate, source_line=src_title)
+        all_title_rules = tuple(dict.fromkeys([*extra_title_rules, *title_rules]))
         if fixed_title != translated.title:
             changes.append(
                 AutoFixChange(
                     block_index=None,
-                    rule=",".join(title_rules),
+                    rule=",".join(all_title_rules),
                     before=translated.title,
                     after=fixed_title,
                 )

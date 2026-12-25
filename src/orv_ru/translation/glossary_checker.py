@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
-from orv_ru.domain.blocks import ImageBlock
+from orv_ru.domain.blocks import ImageBlock, align_blocks_allowing_dropped_notices
 from orv_ru.domain.chapter import Chapter
 from orv_ru.domain.validation import Severity, ValidationIssue, ValidationReport
 from orv_ru.translation.glossary import Glossary
@@ -135,16 +135,15 @@ class GlossaryChecker:
         translated_blocks = tuple(
             block for block in translated.blocks if not isinstance(block, ImageBlock)
         )
-        if len(source_blocks) == len(translated_blocks):
-            for idx, (src_block, dst_block) in enumerate(
-                zip(source_blocks, translated_blocks, strict=True)
-            ):
+        aligned = align_blocks_allowing_dropped_notices(source_blocks, translated_blocks)
+        if aligned is not None:
+            for _, src_block, dst_idx, dst_block in aligned:
                 if not src_block.is_translatable or src_block.kind != dst_block.kind:
                     continue
                 self._check_text_pair(
                     src_text=src_block.plain_text(),
                     dst_text=dst_block.plain_text(),
-                    block_index=idx,
+                    block_index=dst_idx,
                     glossary=glossary,
                     issues=issues,
                 )
