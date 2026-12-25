@@ -54,7 +54,16 @@ class StructuralValidator:
                 )
             elif isinstance(block, ParagraphBlock):
                 stripped = block.text.lstrip()
-                if stripped.startswith(_KNOWN_PREFIXES):
+                if stripped.startswith("<?>"):
+                    issues.append(
+                        ValidationIssue(
+                            code="LEAKED_NOTICE_TAG",
+                            severity=Severity.ERROR,
+                            message="Paragraph text starts with forbidden notice tag prefix '<?>'.",
+                            block_index=idx,
+                        )
+                    )
+                elif stripped.startswith(_KNOWN_PREFIXES):
                     issues.append(
                         ValidationIssue(
                             code="RAW_TAG_IN_PARAGRAPH",

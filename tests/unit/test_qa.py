@@ -267,3 +267,112 @@ def test_qa_title_dot_english_lv_camelcase_and_dropped_notice_alignment() -> Non
     fixed = TypographyAutoFixer().fix_chapter(dst, src)
     assert fixed.chapter.title == "650 Эпизод 19"
     assert "[Сила ур. 30]" in fixed.chapter.blocks[1].plain_text()
+
+
+def test_qa_global_forbidden_ru_emoji_brackets_notice_tag_and_context_warning() -> None:
+    src = Chapter(
+        number=708,
+        title="708 Test",
+        blocks=(
+            ParagraphBlock("He entered <Asgard>."),
+            ParagraphBlock("He swore by One-Eyed Father."),
+            ParagraphBlock("Stigmata activated."),
+            ParagraphBlock("Dark Sentinel screamed."),
+            ParagraphBlock("Cyclic Delay activated."),
+            ParagraphBlock("Eye of the Great Evil glowed."),
+            ParagraphBlock("Breaking the Sky Swordsmanship."),
+            ParagraphBlock("Seven against one?"),
+            ParagraphBlock("True ■■."),
+            QuoteBlock("「Hello」"),
+            ParagraphBlock("Plain text."),
+        ),
+    )
+    dst = Chapter(
+        number=708,
+        title="708 Тест",
+        blocks=(
+            ParagraphBlock("Он вошёл в <Асгард>."),
+            ParagraphBlock("Он поклялся именем Одноглазого Майтреи."),
+            ParagraphBlock("Стигмата активирована."),
+            ParagraphBlock("Хранитель Тьмы взвыл."),
+            ParagraphBlock("Циклическая Задержка активирована."),
+            ParagraphBlock("Око Великого Демона вспыхнуло."),
+            ParagraphBlock("Фехтование Пхачхон."),
+            ParagraphBlock("В семером на одного?"),
+            ParagraphBlock("Истинное ◾️◾️."),
+            QuoteBlock("「Привет"),
+            ParagraphBlock("<?>Утёкший тег."),
+        ),
+    )
+
+    rep = QualityAuditor().audit_chapter(dst, src)
+    codes_by_block = {(i.block_index, i.code, i.severity.value) for i in rep.issues}
+
+    assert (1, "CONTEXT_ONE_EYED_MAITREYA_ASGARD", "warning") in codes_by_block
+    assert (2, "FORBIDDEN_RU_STIGMATA", "error") in codes_by_block
+    assert (3, "FORBIDDEN_RU_KEEPER_OF_DARKNESS", "error") in codes_by_block
+    assert (4, "FORBIDDEN_RU_CYCLIC_DELAY", "error") in codes_by_block
+    assert (5, "FORBIDDEN_RU_EYE_OF_GREAT_DEMON", "error") in codes_by_block
+    assert (6, "FORBIDDEN_RU_PACHEON_FENCING", "error") in codes_by_block
+    assert (7, "FORBIDDEN_RU_SPLIT_COLLECTIVE_ADVERB", "error") in codes_by_block
+    assert (8, "EMOJI_SQUARE_SYMBOL", "error") in codes_by_block
+    assert (9, "UNBALANCED_BRACKETS", "error") in codes_by_block
+    assert (10, "LEAKED_NOTICE_TAG", "error") in codes_by_block
+    assert not rep.is_valid
+
+    fixed = TypographyAutoFixer().fix_chapter(dst, src)
+    assert fixed.chapter.blocks[8].plain_text() == "Истинное ■■."
+
+
+def test_cli_import_rejects_qa_errors(tmp_path: Path, capsys) -> None:
+    src_dir = tmp_path / "src"
+    tr_dir = tmp_path / "tr"
+    img_dir = tmp_path / "img"
+    src_dir.mkdir()
+    tr_dir.mkdir()
+    img_dir.mkdir()
+    (tmp_path / "web").symlink_to(Path(__file__).resolve().parents[2] / "web")
+
+    (src_dir / "1.txt").write_text("<title>1 Test\nStigma appeared.\n", encoding="utf-8")
+    cfg = tmp_path / "config.toml"
+    cfg.write_text(
+        f"""[story]
+slug = "side"
+title = "Ваншоты"
+original_title = "Side"
+author = "Sing Shong"
+language = "ru"
+status = "Завершён"
+
+[paths]
+source_chapters = "{src_dir}"
+translated_chapters = "{tr_dir}"
+assets_images = "{img_dir}"
+glossary = "glossary/orv_glossary.toml"
+site_output = "{tmp_path / 'site'}"
+epub_output = "{tmp_path / 'epub'}"
+
+[reader]
+words_per_minute = 250
+default_theme = "dark"
+""",
+        encoding="utf-8",
+    )
+    payload = tmp_path / "p1.json"
+    payload.write_text(
+        json.dumps(
+            {
+                "chapter_number": 1,
+                "title": "1 Тест",
+                "items": [{"block_index": 0, "lines": ["Появилась стигмата."]}],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    assert main(["--config", str(cfg), "import-translation", "1", str(payload), "--json"]) == 1
+    res = json.loads(capsys.readouterr().out)
+    assert res["accepted"] is False
+    assert res["saved"] is False
+    assert res["qa_audit"]["error_count"] >= 1
+    assert not (tr_dir / "1.txt").exists()

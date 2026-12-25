@@ -20,6 +20,8 @@ _BR_SPLIT_RE = re.compile(r"(<br\s*/?>)", re.IGNORECASE)
 _LEAKED_TAG_PREFIX_RE = re.compile(r"^\s*(?:<!>|<@>|<#>|<&>|<\?>|<list>)\s*")
 _TITLE_NUMBER_DOT_RE = re.compile(r"^(\d+)\.\s+")
 _ENGLISH_LV_RE = re.compile(r"\bLv\.\s*(\d+)")
+_EMOJI_BLACK_SQUARE_RE = re.compile(r"(?:◾\ufe0f?|⬛)")
+_EMOJI_WHITE_SQUARE_RE = re.compile(r"⬜")
 
 
 def _has_intentional_spacing(source_text: str) -> bool:
@@ -57,6 +59,12 @@ def _fix_segment(text: str, *, allow_multi_spaces: bool) -> tuple[str, tuple[str
     updated = _ENGLISH_LV_RE.sub(r"ур. \1", cur)
     if updated != cur:
         applied.append("NORMALIZE_LV_TO_RU")
+        cur = updated
+
+    updated = _EMOJI_BLACK_SQUARE_RE.sub("■", cur)
+    updated = _EMOJI_WHITE_SQUARE_RE.sub("□", updated)
+    if updated != cur:
+        applied.append("NORMALIZE_EMOJI_SQUARES")
         cur = updated
 
     if not allow_multi_spaces:

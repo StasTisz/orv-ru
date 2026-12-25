@@ -12,7 +12,7 @@ from orv_ru.translation.exceptions import (
     TranslationValidationError,
 )
 from orv_ru.translation.glossary import Glossary, GlossaryLoader
-from orv_ru.translation.glossary_checker import GlossaryChecker
+from orv_ru.translation.glossary_checker import GlossaryChecker, lint_glossary
 from orv_ru.translation.packet import (
     TranslatableItem,
     TranslatedItem,
@@ -46,4 +46,5 @@ __all__ = [
     "estimate_packet_tokens",
     "extract_json_object",
     "extract_packet",
+    "lint_glossary",
 ]

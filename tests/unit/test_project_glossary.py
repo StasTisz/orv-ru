@@ -46,3 +46,8 @@ def test_project_glossary_integrity_and_invariants() -> None:
     assert by_source["Oldest Dream"].target == "Древнейшая Мечта"
     assert by_source["Lee Dansu"].target == by_source["Lee Dansoo"].target == "Ли Дансу"
     assert by_source["Jaehwan"].target == by_source["Jeahwan"].target == "Джэхван"
+
+    from orv_ru.translation import lint_glossary
+
+    lint_report = lint_glossary(glossary)
+    assert lint_report.is_valid, f"Glossary lint failed: {lint_report.issues}"

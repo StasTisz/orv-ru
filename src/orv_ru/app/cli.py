@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from orv_ru.app.controllers import WorkspaceController
+from orv_ru.app.models import serialize_report
 from orv_ru.ports.translator import LLMClient
 from orv_ru.translation import GeminiLLMClient, OpenAICompatibleLLMClient
 
@@ -177,6 +178,12 @@ def _build_parser() -> argparse.ArgumentParser:
         "--strict",
         action="store_true",
         help="Treat missing glossary warnings as exit code 1",
+    )
+
+    sub.add_parser(
+        "validate-glossary",
+        parents=[sub_common],
+        help="Lint glossary TOML for duplicate sources and forbidden-term conflicts",
     )
 
     tr_p = sub.add_parser(
@@ -374,7 +381,8 @@ def _cmd_import_translation(args: argparse.Namespace, controller: WorkspaceContr
         f"Структура: ошибок={st_val['error_count']}, предупреждений={st_val['warning_count']}",
         f"Глоссарий: ошибок={gl_val['error_count']}, предупреждений={gl_val['warning_count']}",
         (
-            f"QA-аудит: исправлений={len(res['qa_fixes'])}, "
+            f"QA-аудит: ошибок={qa_val['error_count']}, "
+            f"исправлений={len(res['qa_fixes'])}, "
             f"предупреждений={qa_val['warning_count']}"
         ),
     ]
@@ -403,6 +411,18 @@ def _cmd_check_glossary(args: argparse.Namespace, controller: WorkspaceControlle
     _print_output(summary.to_dict(), as_json=args.as_json, text_lines=lines)
     ok = summary.is_valid and (not args.strict or summary.warning_count == 0)
     return 0 if ok else 1
+
+
+def _cmd_validate_glossary(args: argparse.Namespace, controller: WorkspaceController) -> int:
+    report = controller.validate_glossary()
+    payload = serialize_report(report)
+    lines = [
+        f"Проверка глоссария: ошибок={len(report.errors)}, предупреждений={len(report.warnings)}",
+    ]
+    for issue in report.issues:
+        lines.append(f"  [{issue.severity.upper()}] {issue.code}: {issue.message}")
+    _print_output(payload, as_json=args.as_json, text_lines=lines)
+    return 0 if report.is_valid else 1
 
 
 def _build_llm_client(args: argparse.Namespace) -> LLMClient:
@@ -633,6 +653,7 @@ _COMMAND_HANDLERS: dict[str, _CommandHandler] = {
     "export-packet": _cmd_export_packet,
     "import-translation": _cmd_import_translation,
     "check-glossary": _cmd_check_glossary,
+    "validate-glossary": _cmd_validate_glossary,
     "audit": _cmd_audit,
     "polish-suspects": _cmd_polish_suspects,
     "translate": _cmd_translate,

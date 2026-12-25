@@ -262,3 +262,81 @@ def _matches_forbidden_pretokenized(
             re.search(rf"(?<!\w){re.escape(_normalize_ru(cleaned))}(?!\w)", dst_lower)
         )
     return _matches_pretokenized(cleaned, dst_lower, dst_tokens, dst_token_set)
+
+
+def lint_glossary(glossary: Glossary) -> ValidationReport:
+    """Validate glossary internal consistency: duplicates and forbidden-term conflicts."""
+    issues: list[ValidationIssue] = []
+
+    by_norm_source: dict[str, list[str]] = {}
+    all_sources_lower: set[str] = set()
+    for entry in glossary.entries:
+        all_sources_lower.add(entry.source.strip().lower())
+        norm_src = entry.source.strip().strip("[]").lower()
+        by_norm_source.setdefault(norm_src, []).append(entry.source)
+
+    # Check 1: Duplicate source ignoring case and square brackets `[...]`.
+    for norm_src, variants in sorted(by_norm_source.items()):
+        if len(variants) > 1:
+            issues.append(
+                ValidationIssue(
+                    code="DUPLICATE_GLOSSARY_SOURCE",
+                    severity=Severity.ERROR,
+                    message=(
+                        f"Duplicate glossary source (normalized '{norm_src}'): "
+                        + ", ".join(repr(v) for v in variants)
+                    ),
+                )
+            )
+
+    # Check 2 & 3 & 4: Self-conflicts, cross-entry forbidden conflicts, and distinct_from refs.
+    for entry in glossary.entries:
+        for bad in entry.forbidden:
+            if matches_forbidden_term(bad, entry.target, canonical_target=entry.target):
+                issues.append(
+                    ValidationIssue(
+                        code="SELF_CONFLICTING_FORBIDDEN",
+                        severity=Severity.ERROR,
+                        message=(
+                            f"Entry '{entry.source}': forbidden term '{bad}' "
+                            f"matches its own target '{entry.target}'."
+                        ),
+                    )
+                )
+
+        allowed_distinct = {d.strip().lower() for d in entry.distinct_from}
+        for ref in entry.distinct_from:
+            if ref.strip().lower() not in all_sources_lower:
+                issues.append(
+                    ValidationIssue(
+                        code="UNKNOWN_DISTINCT_FROM_REF",
+                        severity=Severity.WARNING,
+                        message=(
+                            f"Entry '{entry.source}': distinct_from references "
+                            f"unknown source '{ref}'."
+                        ),
+                    )
+                )
+
+        for bad in entry.forbidden:
+            bad_norm = _normalize_ru(bad.strip())
+            if not bad_norm:
+                continue
+            for other in glossary.entries:
+                if other is entry or other.source.strip().lower() in allowed_distinct:
+                    continue
+                for form in (other.target, *other.aliases):
+                    if bad_norm == _normalize_ru(form.strip()):
+                        issues.append(
+                            ValidationIssue(
+                                code="FORBIDDEN_CONFLICTS_WITH_OTHER_ENTRY",
+                                severity=Severity.ERROR,
+                                message=(
+                                    f"Entry '{entry.source}': forbidden term '{bad}' conflicts "
+                                    f"with '{other.source}' form '{form}'."
+                                ),
+                            )
+                        )
+                        break
+
+    return ValidationReport(chapter_number=0, issues=tuple(issues))

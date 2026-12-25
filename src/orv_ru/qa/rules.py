@@ -75,10 +75,51 @@ _RU_NEGATION_RE = re.compile(
 
 # 4+ consecutive lowercase English words usually indicate an untranslated English phrase.
 _LATIN_RUN_RE = re.compile(r"\b[a-z]{3,}(?:\s+[a-z]{2,}){3,}\b")
-# CamelCase English identifiers like `LiteraryGirl64` (chat handles ending in `:` and `ID: ...` are exempt).
-_CAMEL_LATIN_LEAK_RE = re.compile(r"(?<!ID: )\b[A-Z][a-z]{2,}[A-Z][a-z]{2,}\d*\b(?!\s*:)")
+# CamelCase English identifiers like `LiteraryGirl64` (chat handles ending in `:` and `ID ...` / `ID: ...` are exempt).
+_CAMEL_LATIN_LEAK_RE = re.compile(r"(?<!ID )(?<!ID: )\b[A-Z][a-z]{2,}[A-Z][a-z]{2,}\d*\b(?!\s*:)")
 _TITLE_NUMBER_DOT_RE = re.compile(r"^\d+\.\s+")
 _ENGLISH_LV_RE = re.compile(r"\bLv\.\s*\d+")
+_EMOJI_SQUARE_RE = re.compile(r"[◾⬛⬜]")
+_LEAKED_NOTICE_TAG_RE = re.compile(r"^\s*<\?>")
+_ONE_EYED_MAITREYA_RE = re.compile(r"Одноглаз\w+\s+Майтре\w+", re.IGNORECASE)
+_ASGARD_CONTEXT_RE = re.compile(r"Асгард", re.IGNORECASE)
+_ODIN_CONTEXT_RE = re.compile(r"(?<![.!?\n«—]\s)\bОдин(?:а|у|е|ом)?\b")
+
+_GLOBAL_FORBIDDEN_RU_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = (
+    (
+        "FORBIDDEN_RU_STIGMATA",
+        re.compile(r"\bстигмат[а-яё]+\b", re.IGNORECASE),
+        "Всегда использовать «Стигма» (без -та).",
+    ),
+    (
+        "FORBIDDEN_RU_KEEPER_OF_DARKNESS",
+        re.compile(r"\bхранител[яюеь]\w*\s+тьмы\b", re.IGNORECASE),
+        "Использовать каноничное «Тёмный Страж» вместо «Хранитель Тьмы».",
+    ),
+    (
+        "FORBIDDEN_RU_CYCLIC_DELAY",
+        re.compile(r"\bциклическ[а-яё]+\s+задержк[а-яё]+\b", re.IGNORECASE),
+        "Использовать «Тело Циркуляции» вместо «Циклическая Задержка».",
+    ),
+    (
+        "FORBIDDEN_RU_EYE_OF_GREAT_DEMON",
+        re.compile(r"\bок[оауе]\w*\s+великого\s+демона\b", re.IGNORECASE),
+        "Использовать «Глаза Великого Демона» вместо «Око Великого Демона».",
+    ),
+    (
+        "FORBIDDEN_RU_PACHEON_FENCING",
+        re.compile(r"\bфехтовани[еяюи]\w*\s+пхачхон\b", re.IGNORECASE),
+        "Использовать «Искусство Меча, Рассекающего Небеса» вместо «Фехтование Пхачхон».",
+    ),
+    (
+        "FORBIDDEN_RU_SPLIT_COLLECTIVE_ADVERB",
+        re.compile(
+            r"\bв\s+(?:дво[её]м|тро[её]м|четвером|пятером|шестером|семером)\b",
+            re.IGNORECASE,
+        ),
+        "Наречие пишется слитно («вдвоём», «всемером» и т. п.).",
+    ),
+)
 
 _SENTENCE_SPLIT_RE = re.compile(r"(?<!\.\.)[.!?…]+(?:\s+|$)")
 
@@ -118,6 +159,13 @@ class QualityAuditor:
         """Audit `translated` (and optionally compare each block against `source`)."""
         issues: list[ValidationIssue] = []
 
+        full_text = "\n".join(
+            [translated.title, *(b.plain_text() for b in translated.blocks if b.is_translatable)]
+        )
+        has_asgard_or_odin = bool(
+            _ASGARD_CONTEXT_RE.search(full_text) or _ODIN_CONTEXT_RE.search(full_text)
+        )
+
         src_title = source.title if source is not None else None
         self._check_text_rules(
             dst_text=translated.title,
@@ -125,6 +173,7 @@ class QualityAuditor:
             block_index=None,
             is_notice=False,
             is_container=False,
+            has_asgard_or_odin=has_asgard_or_odin,
             issues=issues,
         )
 
@@ -147,6 +196,7 @@ class QualityAuditor:
                 block_index=idx,
                 is_notice=is_notice,
                 is_container=is_container,
+                has_asgard_or_odin=has_asgard_or_odin,
                 issues=issues,
             )
 
@@ -164,11 +214,22 @@ class QualityAuditor:
         block_index: int | None,
         is_notice: bool,
         is_container: bool,
+        has_asgard_or_odin: bool = False,
         issues: list[ValidationIssue],
     ) -> None:
         self._check_typography(dst_text, src_text, block_index, is_container, issues)
         self._check_brackets_and_quotes(dst_text, src_text, block_index, issues)
         self._check_calques(dst_text, block_index, issues)
+        self._check_global_forbidden_ru(dst_text, block_index, has_asgard_or_odin, issues)
+        if not is_notice and _LEAKED_NOTICE_TAG_RE.match(dst_text):
+            issues.append(
+                ValidationIssue(
+                    code="LEAKED_NOTICE_TAG",
+                    severity=Severity.ERROR,
+                    message="В не-сносочном блоке обнаружен запрещённый префикс <?>.",
+                    block_index=block_index,
+                )
+            )
         if not is_notice:
             self._check_latin_leaks(dst_text, src_text, block_index, issues)
         if src_text is not None and not is_notice:
@@ -240,6 +301,15 @@ class QualityAuditor:
                     block_index=block_index,
                 )
             )
+        if _EMOJI_SQUARE_RE.search(dst_text):
+            issues.append(
+                ValidationIssue(
+                    code="EMOJI_SQUARE_SYMBOL",
+                    severity=Severity.ERROR,
+                    message="Запрещённые эмодзи-квадраты (◾/⬛/⬜) — используйте только ■ или □.",
+                    block_index=block_index,
+                )
+            )
         if _ENGLISH_LV_RE.search(dst_text):
             issues.append(
                 ValidationIssue(
@@ -300,7 +370,7 @@ class QualityAuditor:
             issues.append(
                 ValidationIssue(
                     code="UNBALANCED_BRACKETS",
-                    severity=Severity.WARNING,
+                    severity=Severity.ERROR,
                     message=f"Несбалансированные скобки/кавычки: {', '.join(unbalanced)}.",
                     block_index=block_index,
                 )
@@ -369,6 +439,37 @@ class QualityAuditor:
                         block_index=block_index,
                     )
                 )
+
+    @staticmethod
+    def _check_global_forbidden_ru(
+        dst_text: str,
+        block_index: int | None,
+        has_asgard_or_odin: bool,
+        issues: list[ValidationIssue],
+    ) -> None:
+        clean = _strip_br(dst_text)
+        for code, pattern, msg in _GLOBAL_FORBIDDEN_RU_PATTERNS:
+            if pattern.search(clean):
+                issues.append(
+                    ValidationIssue(
+                        code=code,
+                        severity=Severity.ERROR,
+                        message=msg,
+                        block_index=block_index,
+                    )
+                )
+        if has_asgard_or_odin and _ONE_EYED_MAITREYA_RE.search(clean):
+            issues.append(
+                ValidationIssue(
+                    code="CONTEXT_ONE_EYED_MAITREYA_ASGARD",
+                    severity=Severity.WARNING,
+                    message=(
+                        "«Одноглазый Майтрея» в контексте <Асгарда>/Одина — "
+                        "вероятная путаница с «Одноглазым Отцом»."
+                    ),
+                    block_index=block_index,
+                )
+            )
 
     @staticmethod
     def _check_latin_leaks(

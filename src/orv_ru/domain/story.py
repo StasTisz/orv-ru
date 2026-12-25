@@ -28,3 +28,4 @@ class GlossaryEntry:
     notes: str = ""
     aliases: tuple[str, ...] = ()
     forbidden: tuple[str, ...] = ()
+    distinct_from: tuple[str, ...] = ()

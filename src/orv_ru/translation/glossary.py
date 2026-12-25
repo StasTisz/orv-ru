@@ -180,6 +180,9 @@ class GlossaryLoader:
                     continue
                 aliases = tuple(str(a) for a in item.get("aliases", ()) if str(a).strip())
                 forbidden = tuple(str(b) for b in item.get("forbidden", ()) if str(b).strip())
+                distinct_from = tuple(
+                    str(d) for d in item.get("distinct_from", ()) if str(d).strip()
+                )
                 entries.append(
                     GlossaryEntry(
                         source=source,
@@ -188,6 +191,7 @@ class GlossaryLoader:
                         notes=str(item.get("notes", "")).strip(),
                         aliases=aliases,
                         forbidden=forbidden,
+                        distinct_from=distinct_from,
                     )
                 )
 

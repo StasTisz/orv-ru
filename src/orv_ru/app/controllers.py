@@ -48,6 +48,7 @@ from orv_ru.translation import (
     apply_payload,
     estimate_packet_tokens,
     extract_packet,
+    lint_glossary,
 )
 
 
@@ -188,6 +189,10 @@ class WorkspaceController:
     def config(self) -> AppConfig:
         return self._config
 
+    def validate_glossary(self) -> ValidationReport:
+        """Lint `orv_glossary.toml` for duplicate sources and forbidden-term conflicts."""
+        return lint_glossary(self.load_glossary())
+
     def load_glossary(self) -> Glossary:
         """Load the configured TOML glossary (or empty glossary if absent)."""
         return GlossaryLoader.load_optional(self._config.paths.glossary)
@@ -324,6 +329,7 @@ class WorkspaceController:
         accepted = (
             structural_report.is_valid
             and glossary_report.is_valid
+            and qa_report.is_valid
             and (not strict_glossary or not glossary_report.warnings)
         )
 
