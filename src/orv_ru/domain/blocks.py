@@ -286,6 +286,13 @@ class BlankLineBlock(Block):
         return (self.kind,)
 
 
+def _kinds_align(src_kind: BlockKind, dst_kind: BlockKind) -> bool:
+    return src_kind == dst_kind or {src_kind, dst_kind} == {
+        BlockKind.SYSTEM_MESSAGE,
+        BlockKind.CONSTELLATION,
+    }
+
+
 def align_blocks_allowing_dropped_notices(
     source_blocks: tuple[Block, ...] | list[Block],
     translated_blocks: tuple[Block, ...] | list[Block],
@@ -308,7 +315,7 @@ def align_blocks_allowing_dropped_notices(
     aligned: list[tuple[int, Block, int, Block]] = []
     j = 0
     for i, src_b in enumerate(source_blocks):
-        if j < len(translated_blocks) and src_b.kind == translated_blocks[j].kind:
+        if j < len(translated_blocks) and _kinds_align(src_b.kind, translated_blocks[j].kind):
             aligned.append((i, src_b, j, translated_blocks[j]))
             j += 1
         elif isinstance(src_b, NoticeBlock):

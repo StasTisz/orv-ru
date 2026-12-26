@@ -123,17 +123,30 @@ class StructuralValidator:
         else:
             for _, src_block, dst_idx, dst_block in aligned:
                 if src_block.kind != dst_block.kind:
-                    issues.append(
-                        ValidationIssue(
-                            code="BLOCK_KIND_MISMATCH",
-                            severity=Severity.ERROR,
-                            message=(
-                                f"Block {dst_idx} kind mismatch: expected {src_block.kind}, "
-                                f"got {dst_block.kind}."
-                            ),
-                            block_index=dst_idx,
+                    if {src_block.kind, dst_block.kind} == {"system_message", "constellation"}:
+                        issues.append(
+                            ValidationIssue(
+                                code="BLOCK_KIND_MISMATCH",
+                                severity=Severity.WARNING,
+                                message=(
+                                    f"Block {dst_idx} tag adjusted between {src_block.kind} and "
+                                    f"{dst_block.kind} (upstream EN <!>/<@> typo)."
+                                ),
+                                block_index=dst_idx,
+                            )
                         )
-                    )
+                    else:
+                        issues.append(
+                            ValidationIssue(
+                                code="BLOCK_KIND_MISMATCH",
+                                severity=Severity.ERROR,
+                                message=(
+                                    f"Block {dst_idx} kind mismatch: expected {src_block.kind}, "
+                                    f"got {dst_block.kind}."
+                                ),
+                                block_index=dst_idx,
+                            )
+                        )
                     continue
 
                 if src_block.structural_signature() != dst_block.structural_signature():

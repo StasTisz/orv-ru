@@ -1,4 +1,5 @@
 from orv_ru.domain.blocks import (
+    ConstellationBlock,
     CoverBlock,
     ImageBlock,
     NoticeBlock,
@@ -147,3 +148,64 @@ def test_validate_translation_allows_dropped_notice_but_rejects_dropped_paragrap
     rep_bad = StructuralValidator().validate_translation(src, dst_dropped_para)
     assert not rep_bad.is_valid
     assert "BLOCK_COUNT_MISMATCH" in {i.code for i in rep_bad.errors}
+
+
+def test_validate_translation_warns_on_system_message_constellation_swap() -> None:
+    src = Chapter(
+        number=728,
+        title="728 Test",
+        blocks=(
+            SystemMessageBlock("[Stop, idiots!]"),
+            ConstellationBlock("[Story fragment...]"),
+        ),
+    )
+    dst = src.with_translated_content(
+        title="728 Тест",
+        blocks=(
+            ConstellationBlock("[Стойте, идиоты!]"),
+            SystemMessageBlock("[Фрагмент Истории...]"),
+        ),
+    )
+    rep = StructuralValidator().validate_translation(src, dst)
+    assert rep.is_valid
+    assert rep.errors == ()
+    assert len(rep.warnings) == 2
+    assert all(w.code == "BLOCK_KIND_MISMATCH" and w.severity == Severity.WARNING for w in rep.warnings)
+
+    dst_err = src.with_translated_content(
+        title="728 Тест",
+        blocks=(
+            ParagraphBlock("Стойте, идиоты!"),
+            SystemMessageBlock("[Фрагмент Истории...]"),
+        ),
+    )
+    rep_err = StructuralValidator().validate_translation(src, dst_err)
+    assert not rep_err.is_valid
+    assert any(e.code == "BLOCK_KIND_MISMATCH" and e.block_index == 0 for e in rep_err.errors)
+
+
+def test_validate_translation_allows_dropped_notice_with_system_constellation_swap() -> None:
+    src = Chapter(
+        number=768,
+        title="768 Test",
+        blocks=(
+            ParagraphBlock("Before."),
+            NoticeBlock("yang = sheep in korean***"),
+            SystemMessageBlock("[Long time no see.]"),
+            ParagraphBlock("After."),
+        ),
+    )
+    dst = src.with_translated_content(
+        title="768 Тест",
+        blocks=(
+            ParagraphBlock("До."),
+            ConstellationBlock("[Давно не виделись.]"),
+            ParagraphBlock("После."),
+        ),
+    )
+    rep = StructuralValidator().validate_translation(src, dst)
+    assert rep.is_valid
+    assert rep.errors == ()
+    assert len(rep.warnings) == 1
+    assert rep.warnings[0].code == "BLOCK_KIND_MISMATCH"
+    assert rep.warnings[0].severity == Severity.WARNING
