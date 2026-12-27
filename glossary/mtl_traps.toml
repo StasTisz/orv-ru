@@ -63,9 +63,9 @@ id = "tsutsutsu_sparks"
 en_pattern = "\\b(?:tsutsutsu|tsu-?tsu|tsk\\s*,?\\s*tsk)\\b"
 kr_origin = "츠츠츠 / 츠츠츳 (треск искр Вероятности)"
 ru_canonical = "треск искр («чжж», «кзз», «потрескивая»)"
-ru_forbidden_pattern = "(?:\\bискр[а-яё]*\\b.{0,60}\\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,})\\b|\\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,})\\b.{0,60}\\bискр[а-яё]*\\b)"
-context_rule = "В сценах с искрами Вероятности корейское 츠츠츠 — это электрический треск искр, а не раздражённое цоканье языком («тц-тц-тц»)."
-chapters_seen = [610, 661, 783, 784, 860, 861, 865, 880, 1066]
+ru_forbidden_pattern = "(?:\\bискр[а-яё]*\\b.{0,60}\\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,}|цу(?:-цу){2,})\\b|\\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,}|цу(?:-цу){2,})\\b.{0,60}\\bискр[а-яё]*\\b)"
+context_rule = "В сценах с искрами Вероятности корейское 츠츠츠 — это электрический треск искр, а не раздражённое цоканье языком («тц-тц-тц») и не «цу-цу-цу-цу»."
+chapters_seen = [610, 661, 783, 784, 860, 861, 865, 880, 967, 971, 973, 1066]
 severity = "warning"
 
 [[traps]]
@@ -287,3 +287,293 @@ ru_forbidden_pattern = ""
 context_rule = "В сжатых главах 851–1068 слово «Constellations» часто деградировало до строчного «звёзд»; проверяется отдельным детектором в пре-аудиторе."
 chapters_seen = [851, 900, 960, 1020]
 severity = "warning"
+
+[[traps]]
+id = "beyond_the_meadow_transcendence"
+en_pattern = "\\bBeyond\\s+the\\s+meadow\\b"
+kr_origin = "초월 (Трансцендентность) vs 초원 (луг)"
+ru_canonical = "за гранью Трансцендентности"
+ru_forbidden_pattern = "\\bза\\s+пределами\\s+луга\\b|\\bза\\s+гранью\\s+луга\\b"
+context_rule = "Корейский омоним в разговоре Джэхвана с Ю Джунхёком (гл. 948): речь идёт о ступени за гранью Трансцендентности, а не о «луге»."
+chapters_seen = [948]
+severity = "error"
+
+[[traps]]
+id = "hogeun_hongik"
+en_pattern = "<Hogeun>"
+kr_origin = "<홍익> (Туманность <Хонгик>)"
+ru_canonical = "<Хонгик>"
+ru_forbidden_pattern = "<хог(?:ын|ен)[а-яё]*>"
+context_rule = "Искажённая транскрипция корейской Туманности <Хонгик> в гл. 948."
+chapters_seen = [948]
+severity = "error"
+
+[[traps]]
+id = "forgotten_castle_vs_island"
+en_pattern = "\\bChild\\s+of\\s+the\\s+Forgotten\\s+Castle\\b"
+kr_origin = "잊혀진 섬의 아이 (Дитя Забытого Острова: 섬 «остров» vs 성 «замок»)"
+ru_canonical = "Дитя Забытого Острова"
+ru_forbidden_pattern = "\\bдит[яе]\\s+забытого\\s+замка\\b"
+context_rule = "История происхождения Аполлона с острова Делос (гл. 949): не «замок», а «остров»."
+chapters_seen = [949]
+severity = "error"
+
+[[traps]]
+id = "two_hundred_vs_margin"
+en_pattern = "\\b(?:no\\s+two\\s+hundred\\s+left|two\\s+hundred\\s+feet)\\b"
+kr_origin = "여백 (свободное место/поля/просвет) vs 이백 (число 200)"
+ru_canonical = "не осталось свободного места / в просветах между следами"
+ru_forbidden_pattern = "\\bне\\s+осталось\\s+(?:двухсот|200)\\b|\\b(?:двухсот|200)\\s+фут(?:ов|а|ах)\\s+между\\b"
+context_rule = "MTL спутал 여백 («поля/место/просвет») с числительным 이백 (200) — в гл. 949 у Аполлона и в гл. 958 в просветах между следами спутников."
+chapters_seen = [949, 958]
+severity = "error"
+
+[[traps]]
+id = "yuzu_vs_muses"
+en_pattern = "\\badored\\s+Yuzu\\b"
+kr_origin = "뮤즈 (Музы) vs 유자 (цитрус юдзу)"
+ru_canonical = "боготворил Муз"
+ru_forbidden_pattern = "\\b(?:обожал|боготворил|любил)\\s+юдзу\\b"
+context_rule = "Омоним/опечатка в Истории Аполлона (гл. 950): речь о греческих Музах, а не о плоде юдзу."
+chapters_seen = [950]
+severity = "error"
+
+[[traps]]
+id = "saint_in_a_day_vali"
+en_pattern = "\\bOne\\s+Who\\s+Became\\s+a\\s+Saint\\s+in\\s+a\\s+Day\\b"
+kr_origin = "하루 만에 성인이 된 자 (성인 成人 «взрослый» vs 聖人 «святой»)"
+ru_canonical = "Тот, Кто Возмужал за Один День (Вали из <Асгарда>)"
+ru_forbidden_pattern = "\\bставш[а-яё]+\\s+святым\\s+за\\s+(?:один\\s+)?день\\b"
+context_rule = "Модификатор скандинавского бога Вали (гл. 951, MTL записал Bala): по мифу он вырос за один день, чтобы отомстить за Бальдра."
+chapters_seen = [951]
+severity = "error"
+
+[[traps]]
+id = "ten_hours_vs_ten_directions"
+en_pattern = "\\bspread\\s+in\\s+ten\\s+hours\\b"
+kr_origin = "십방 (во все стороны / десять сторон света) vs 10 часов"
+ru_canonical = "со всех десяти сторон / во все стороны"
+ru_forbidden_pattern = "\\bза\\s+десять\\s+часов\\b"
+context_rule = "Описание сжимающейся печати <Тамры> вокруг Мирового Древа (гл. 951)."
+chapters_seen = [951]
+severity = "warning"
+
+[[traps]]
+id = "long_question_vs_howl"
+en_pattern = "\\blet\\s+out\\s+a\\s+long\\s+question\\b"
+kr_origin = "울음 (вой/лай) vs 물음 (вопрос)"
+ru_canonical = "протяжно взвыл / залаял"
+ru_forbidden_pattern = "\\bиздал\\s+долгий\\s+вопрос\\b"
+context_rule = "Действие пса Мастера, Рассекающего Небеса (гл. 951)."
+chapters_seen = [951]
+severity = "error"
+
+[[traps]]
+id = "longing_vs_destruction"
+en_pattern = "\\b(?:living\\s+in\\s+longing|enjoy\\s+even\\s+their\\s+longing|leading\\s+to\\s+longing|world\\s+will\\s+yearn)\\b"
+kr_origin = "멸망 (разрушение/гибель) vs 열망 (стремление/тоска)"
+ru_canonical = "гибель / разрушение (не «тоска»)"
+ru_forbidden_pattern = "\\bжить\\s+в\\s+тоске\\b|\\bжить\\s+в\\s+ожидании\\b|\\bвесь\\s+мир\\s+будет\\s+тосковать\\b"
+context_rule = "Корейское 멸망 («гибель/разрушение»), которое MTL систематически путает с 열망 («тоска/стремление») — гл. 953, 958, 959."
+chapters_seen = [953, 958, 959]
+severity = "warning"
+
+[[traps]]
+id = "installation_vs_story"
+en_pattern = "\\bone\\s+installation\\s+stood\\s+out\\b"
+kr_origin = "설화 (История/сказание) vs 설치 (установка)"
+ru_canonical = "одна История бросилась в глаза"
+ru_forbidden_pattern = "\\bодна\\s+установка\\s+бросилась\\s+в\\s+глаза\\b"
+context_rule = "Сцена в мире Расчётных Весов Короля Венни (гл. 955)."
+chapters_seen = [955]
+severity = "error"
+
+[[traps]]
+id = "boepda_see_you_behold"
+en_pattern = "^\"See\\s+you\\.\"$"
+kr_origin = "뵈옵니다 / 뵙습니다 (почтительное «Приветствую вас / Лицезрею») vs «Увидимся»"
+ru_canonical = "Приветствую вас / Лицезрею вас"
+ru_forbidden_pattern = ""
+context_rule = "В гл. 958 агент «Искателей Конца», обжёгшись о «Короля Страха», падает наземь с почтительным приветствием (не прощальным «Увидимся»)."
+chapters_seen = [958]
+severity = "warning"
+
+[[traps]]
+id = "mal_horse_vs_words"
+en_pattern = "\\bhorse\\s+in\\s+the\\s+middle\\s+of\\s+disaster\\b"
+kr_origin = "말 (слово/речь) vs 말 (лошадь)"
+ru_canonical = "выходит, это сторона бедствия / речь о бедствии"
+ru_forbidden_pattern = "\\bлошадь\\s+посреди\\s+бедствия\\b|\\bконь\\s+посреди\\s+бедствия\\b"
+context_rule = "Реплика Чон Хивон в разговоре о билетах Армии Ада (гл. 959): MTL спутал омоним 말 («слово» vs «лошадь»)."
+chapters_seen = [959]
+severity = "error"
+
+[[traps]]
+id = "waeji_pig_vs_why"
+en_pattern = "^\"A\\s+pig\\?\"$"
+kr_origin = "왜지\\? (Почему же?) vs 돼지 (свинья)"
+ru_canonical = "Почему же?"
+ru_forbidden_pattern = "\\bсвинья\\?"
+context_rule = "Вопрос служащего билетной кассы в гл. 959 (фонетическая ошибка MTL)."
+chapters_seen = [959]
+severity = "error"
+
+[[traps]]
+id = "buhwalja_wealthy_sarang"
+en_pattern = "\\bAll\\s+Emperors\\s+can\\s+choose\\s+a\\s+'wealthy\\s+person'.{0,40}\\bsarang\\b"
+kr_origin = "성좌들 (Созвездия) / 부활자 (Воскрешённый, не 부자 «богач») / 사형대 (эшафот, не 사랑)"
+ru_canonical = "Все Созвездия могут выбрать одного «Воскрешённого» из приговорённых на эшафоте"
+ru_forbidden_pattern = "\\bвыбрать\\s+(?:«|\")?богача(?:»|\")?\\b|\\bв\\s+саран[а-яё]*\\b"
+context_rule = "Тройная MTL-ловушка в системном объявлении голосования о казни (гл. 959)."
+chapters_seen = [959]
+severity = "error"
+
+[[traps]]
+id = "dawn_on_her_vs_me"
+en_pattern = "\\bbeginning\\s+to\\s+dawn\\s+on\\s+her\\b"
+kr_origin = "опущенное дополнение (내게도 — «до меня»)"
+ru_canonical = "до меня наконец начало доходить пережитое ею отчаяние"
+ru_forbidden_pattern = "\\bеё\\s+проняло\\s+пережитое\\s+отчаяние\\b|\\bдо\\s+неё\\s+начало\\s+доходить\\s+пережитое\\b"
+context_rule = "Сцена в гл. 962 (стр. 60): Анна давно знает своё отчаяние; в корейском опущено дополнение, и MTL подставил «on her» вместо рассказчика («до меня»)."
+chapters_seen = [962]
+severity = "error"
+
+[[traps]]
+id = "seongun_city_gate_vs_nebula"
+en_pattern = "\\bWhat\\s+city\\s+gate\\s+did\\s+you\\s+come\\s+from\\b"
+kr_origin = "성운 (星雲 «Туманность») vs 성문 (城門 «городские ворота»)"
+ru_canonical = "из какой Туманности явился"
+ru_forbidden_pattern = "\\bиз\\s+каких\\s+городских\\s+ворот\\b"
+context_rule = "Вопрос Гаруды в гл. 963 (блок 38): MTL спутал 성운 («Туманность») с 성문 («городские ворота»)."
+chapters_seen = [963]
+severity = "error"
+
+[[traps]]
+id = "manu_opera_vs_spear"
+en_pattern = "\\bManu's\\s+opera\\b"
+kr_origin = "창 (槍 «копьё») vs 창 (唱 «пение/опера пхансори»)"
+ru_canonical = "вокруг копья Ману"
+ru_forbidden_pattern = "\\bопер[аыуе]\\s+ману\\b"
+context_rule = "Омоним 창 в боевой сцене гл. 966: перед активацией «Верной Погибели» История сгущается вокруг копья Ману, не «оперы»."
+chapters_seen = [966]
+severity = "error"
+
+[[traps]]
+id = "golden_injections_vs_dice"
+en_pattern = "\\bHall\\s+of\\s+Golden\\s+Injections\\b"
+kr_origin = "황금 주사위의 전당 (주사위 «игральные кости» vs 주사 «инъекция»)"
+ru_canonical = "Зал Золотых Костей"
+ru_forbidden_pattern = "\\bзал[а-яё]*\\s+золотых\\s+инъекци[а-яё]+\\b"
+context_rule = "Системное уведомление в гл. 968: искажённое название «Зала Золотых Костей» Скульд."
+chapters_seen = [968]
+severity = "error"
+
+[[traps]]
+id = "androgynous_neutral_expression"
+en_pattern = "\\bneutral\\s+expression\\b"
+kr_origin = "중성적인 인상 (андрогинные черты лица vs «нейтральное/спокойное выражение»)"
+ru_canonical = "андрогинные черты лица"
+ru_forbidden_pattern = ""
+context_rule = "Описание внешности Митры в гл. 969: 중성적인 («андрогинный») MTL ошибочно передал как neutral («спокойное»)."
+chapters_seen = [969]
+severity = "warning"
+
+[[traps]]
+id = "sliver_of_wisdom_blood"
+en_pattern = "\\bsliver\\s+of\\s+wisdom\\b"
+kr_origin = "한 줄기 선혈 / 선지 (тонкая струйка крови vs «струйка мудрости»)"
+ru_canonical = "тонкая струйка крови"
+ru_forbidden_pattern = "\\bструйк[аиеу]\\s+мудрости\\b"
+context_rule = "Отдача Вероятности у Вакарин в гл. 971: из уголка губ течёт кровь, не «мудрость»."
+chapters_seen = [971]
+severity = "error"
+
+[[traps]]
+id = "great_heavenly_star_sage"
+en_pattern = "\\bGreat\\s+Heavenly\\s+Star\\b"
+kr_origin = "제천대성 (齊天大聖 «Великий Мудрец, Равный Небу» vs 大星 «Великая Звезда»)"
+ru_canonical = "Великий Мудрец, Равный Небу"
+ru_forbidden_pattern = "\\bвелик[а-яё]+\\s+небесн[а-яё]+\\s+звезд[а-яё]*\\b"
+context_rule = "В гл. 971 (запись 4-го места рейтинга) омоним 대성 спутан с «Великой Звездой»."
+chapters_seen = [971]
+severity = "error"
+
+[[traps]]
+id = "king_mihu_meihouwang"
+en_pattern = "\\bKing\\s+Mihu\\b"
+kr_origin = "미후왕 (美猴王 «Прекрасный Царь Обезьян» / Мэйхоуван)"
+ru_canonical = "Прекрасный Царь Обезьян"
+ru_forbidden_pattern = "\\bкорол[а-яё]+\\s+миху\\b"
+context_rule = "Спонсор Чи Ыню в гл. 971: одна из ипостасей Сунь Укуна — не транслит «Король Миху»."
+chapters_seen = [971]
+severity = "error"
+
+[[traps]]
+id = "buddhist_altar_burnt_ruins"
+en_pattern = "\\bBuddhist\\s+altar\\b"
+kr_origin = "불탄 폐허 (выжженные руины vs 불단 佛壇 «буддийский алтарь»)"
+ru_canonical = "выжженные руины"
+ru_forbidden_pattern = "\\bбуддийск[а-яё]+\\s+алтар[а-яё]*\\b"
+context_rule = "Фонетическая путаница в описании руин «Зала Вальхаллы» (гл. 973)."
+chapters_seen = [973]
+severity = "error"
+
+[[traps]]
+id = "gwangryong_light_vs_mad_dragon"
+en_pattern = "\\blight\\s+dragon\\b"
+kr_origin = "광룡 (狂龍 «безумный дракон» vs 光龍 «световой дракон»)"
+ru_canonical = "безумный дракон"
+ru_forbidden_pattern = "\\bсветов[а-яё]+\\s+дракон[а-яё]*\\b"
+context_rule = "Описание Чёрного Огненного Дракона Бездны в гл. 975: угольно-чёрная тень безумного (не светового) дракона."
+chapters_seen = [975]
+severity = "error"
+
+[[traps]]
+id = "jineon_incantation_mantra_true_voice"
+en_pattern = "\\b(?:cast\\s+my\\s+incantation|single\\s+mantra|modest\\s+mantra)\\b"
+kr_origin = "진언 (眞言 «Истинный Голос» в ORV vs «мантра/заклинание»)"
+ru_canonical = "Истинный Голос"
+ru_forbidden_pattern = "\\b(?:произнёс\\s+заклинание|в\\s+одну\\s+мантру|скромная\\s+мантра)\\b"
+context_rule = "Речь Созвездий в теге Истинного Голоса (гл. 969, 975 и др.)."
+chapters_seen = [969, 975]
+severity = "warning"
+
+[[traps]]
+id = "munjang_emblem_crest_vs_sentence"
+en_pattern = "\\b(?:Seeing\\s+those\\s+emblems|using\\s+a\\s+'crest')\\b"
+kr_origin = "문장 (文章 «предложение/строка» Регистратора vs 紋章 «эмблема/герб/crest»)"
+ru_canonical = "строки / предложения"
+ru_forbidden_pattern = "\\bиспользовал\\s+«печать»\\b"
+context_rule = "Омоним 문장 в сценах записей Асмодея (гл. 976, 977)."
+chapters_seen = [976, 977]
+severity = "warning"
+
+[[traps]]
+id = "activity_restricted_vs_lifted"
+en_pattern = "\\bactivity\\s+has\\s+been\\s+temporarily\\s+restricted\\b"
+kr_origin = "활동 제약이 일시적으로 해제되었습니다 (ограничение активности временно снято)"
+ru_canonical = "ограничение активности временно снято"
+ru_forbidden_pattern = "\\bактивность.{0,60}временно\\s+ограничена\\b"
+context_rule = "Антонимичная ошибка EN MTL в гл. 976 (потерян глагол 해제 «снято»)."
+chapters_seen = [976]
+severity = "error"
+
+[[traps]]
+id = "opposes_treacherous_vs_miracle"
+en_pattern = "\\b(?:He|One)\\s+Who\\s+Opposes\\s+the\\s+Treacherous\\b"
+kr_origin = "기적을 거스르는 자 (기적 奇蹟 «чудо» vs 역적 逆賊 «вероломный»)"
+ru_canonical = "Противостоящий Чуду"
+ru_forbidden_pattern = "\\bпротивосто[а-яё]+\\s+вероломн[а-яё]+\\b"
+context_rule = "Одна из пяти базовых Историй Ким Докчи (гл. 976)."
+chapters_seen = [976]
+severity = "error"
+
+[[traps]]
+id = "context_vs_contest_constellation"
+en_pattern = "\\bContext\\s+of\\s+the\\s+Constellations?\\b"
+kr_origin = "성좌의 문맥 (Контекст Созвездий — не «Состязание» Contest)"
+ru_canonical = "Контекст Созвездий"
+ru_forbidden_pattern = "\\bсостязани[а-яё]+\\s+созвездий\\b"
+context_rule = "Межзвёздная арена/город ORV (гл. 943, 978, 1026, 1047)."
+chapters_seen = [943, 978, 1026, 1047]
+severity = "error"
