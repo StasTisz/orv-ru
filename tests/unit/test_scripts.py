@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -7,9 +8,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 def _load_script(name: str):
     path = PROJECT_ROOT / "scripts" / name
-    spec = importlib.util.spec_from_file_location(name.replace(".py", ""), path)
+    mod_name = f"_test_script_{name.replace('.py', '')}"
+    spec = importlib.util.spec_from_file_location(mod_name, path)
     assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
+    sys.modules[mod_name] = mod
     spec.loader.exec_module(mod)
     return mod
 
@@ -69,3 +72,198 @@ default_theme = "dark"
     assert out_build["chapters_built"] == 1
     assert Path(out_build["epub_file"]).is_file()
     assert (Path(out_build["site_dir"]) / "stories" / "cont" / "read" / "ch_553.html").is_file()
+
+
+def test_audit_summaries_glossary_skips_inflected_other_canonical_targets() -> None:
+    from orv_ru.domain.story import GlossaryEntry
+    from orv_ru.translation.glossary import Glossary
+
+    mod = _load_script("audit_summaries_glossary.py")
+    glossary = Glossary(
+        entries=(
+            GlossaryEntry(
+                source="Breaking the Sky Sword Saint",
+                target="Святая, Рассекающая Небеса Мечом",
+                category="characters",
+            ),
+            GlossaryEntry(
+                source="Pacheon Swordsman",
+                target="Мечница Пхачхон",
+                category="terms",
+                aliases=(
+                    "Святая, Рассекающая Небеса Мечом",
+                    "Святой, Рассекающей Небеса Мечом",
+                    "Святую, Рассекающую Небеса Мечом",
+                    "Неканоничная Форма",
+                ),
+            ),
+            GlossaryEntry(
+                source="One-Eyed Father",
+                target="Одноглазый Отец",
+                category="constellations",
+                aliases=("Одноглазого Отца",),
+            ),
+        )
+    )
+    non_canon = mod._build_non_canonical_aliases(glossary)
+    flagged_aliases = {alias for alias, _, _ in non_canon}
+
+    # Inflections of another entry's canonical target or fleeting-vowel inflections must NOT be flagged
+    assert "Святой, Рассекающей Небеса Мечом" not in flagged_aliases
+    assert "Святую, Рассекающую Небеса Мечом" not in flagged_aliases
+    assert "Одноглазого Отца" not in flagged_aliases
+    # Genuine non-canonical alias must still be flagged
+    assert "Неканоничная Форма" in flagged_aliases
+
+
+def test_audit_mtl_and_compression_detects_all_phase0_anomalies(tmp_path: Path) -> None:
+    from orv_ru.domain.blocks import ImageBlock, NoticeBlock, ParagraphBlock
+    from orv_ru.domain.chapter import Chapter
+    from orv_ru.domain.story import GlossaryEntry
+    from orv_ru.qa.rules import QualityAuditor
+    from orv_ru.translation.glossary import Glossary
+    from orv_ru.translation.glossary_checker import GlossaryChecker
+
+    mod = _load_script("audit_mtl_and_compression.py")
+    traps = mod.load_mtl_traps(PROJECT_ROOT / "glossary" / "mtl_traps.toml")
+    assert len(traps) >= 20
+
+    # Test phantom cluster detector on a synthetic split entity
+    synth_glossary = Glossary(
+        entries=(
+            GlossaryEntry(source="Min Jiwon", target="Мин Дживон", category="side_characters"),
+            GlossaryEntry(source="Min Jiwoon", target="Мин Джиун", category="side_characters"),
+            GlossaryEntry(
+                source="King of Immortality",
+                target="Король Без Убийств",
+                category="terms",
+                forbidden=("Бессмертный Король", "Бессмертного Короля", "Король Бессмертных"),
+            ),
+            GlossaryEntry(
+                source="One-Eyed Matreya",
+                target="Одноглазый Отец",
+                category="constellations",
+                distinct_from=("One-eyed Maitreya",),
+            ),
+            GlossaryEntry(
+                source="One-eyed Maitreya",
+                target="Одноглазый Майтрея",
+                category="constellations",
+                distinct_from=("One-Eyed Matreya",),
+            ),
+        )
+    )
+    phantoms = mod.find_glossary_phantom_clusters(synth_glossary)
+    phantom_pairs = {tuple(sorted((p.source_a, p.source_b))) for p in phantoms}
+    assert ("Min Jiwon", "Min Jiwoon") in phantom_pairs
+    # distinct_from pairs must NOT be flagged as phantoms
+    assert ("One-Eyed Matreya", "One-eyed Maitreya") not in phantom_pairs
+
+    # Test chapter audit with dropped EN notice (alignment must succeed!), compression,
+    # Constellation -> lowercase звёзд, MTL trap, leftover notice, untranslated img, and chapter<->summary mismatch
+    src = Chapter(
+        number=998,
+        title="998 Test Chapter",
+        blocks=(
+            NoticeBlock("[1] Translator note dropped in RU."),
+            ParagraphBlock(
+                "The Constellations watched quietly as the King of Immortality stepped forward "
+                "across the shattered arena, holding his broken blade high while sparks crackled."
+            ),
+            ParagraphBlock("Ilgeomtalhon Cheongada! He shouted loudly."),
+            ParagraphBlock("Plain ending line for alignment parity check."),
+        ),
+    )
+    dst = Chapter(
+        number=998,
+        title="998 Тестовая глава",
+        blocks=(
+            # Dropped NoticeBlock is tolerated by align_blocks_allowing_dropped_notices!
+            ParagraphBlock("Звёзды смотрели на Бессмертного Короля в 41-м витке."),
+            ParagraphBlock("— Ильгомтальхон Чхонга! — крикнул он."),
+            ParagraphBlock("Тц-тц-тц — вспыхнули искры."),
+            NoticeBlock("TL note left behind."),
+            ImageBlock("795_art.png", "Jeahwan Image"),
+        ),
+    )
+    # Wait: extra NoticeBlock in RU breaks 1:1 alignment! Let's first test WITH clean alignment
+    dst_aligned = Chapter(
+        number=998,
+        title="998 Тестовая глава",
+        blocks=(
+            ParagraphBlock("Звёзды смотрели на Бессмертного Короля в 41-м витке."),
+            ParagraphBlock("— Ильгомтальхон Чхонга! — крикнул он."),
+            ParagraphBlock("Тц-тц-тц — вспыхнули искры."),
+            ImageBlock("795_art.png", "Jeahwan Image"),
+        ),
+    )
+    summary_text = (
+        "Король Без Убийств выходит на арену в 41-м витке.\n\n"
+        "Судьба чужой мировой линии и жизнь самого гостя теперь висят на одной тонкой нити."
+    )
+
+    res = mod.audit_single_chapter(
+        chapter_num=998,
+        source=src,
+        translated=dst_aligned,
+        summary_text=summary_text,
+        glossary=synth_glossary,
+        traps=traps,
+        glossary_checker=GlossaryChecker(),
+        quality_auditor=QualityAuditor(),
+    )
+    codes = {f.code for f in res.findings}
+    assert res.alignment_ok is True
+    assert res.severe_compressed_blocks >= 1
+    assert "BLOCK_SEVERE_COMPRESSION" in codes
+    assert "CONSTELLATION_LOWERCASE_STARS" in codes
+    assert "VITOK_LEAK_CHAPTER" in codes
+    assert "SUMMARY_VITOK_LEAK" in codes
+    assert "MTL_TRAP:immortal_king_no_killing" in codes
+    assert "MTL_TRAP:ilgeomtalhon_cheongada" in codes
+    assert "MTL_TRAP:tsutsutsu_sparks" in codes
+    assert "UNTRANSLATED_IMG_CAPTION" in codes
+    assert "CHAPTER_SUMMARY_TERM_MISMATCH" in codes
+    assert "SUMMARY_PARAGRAPH_COUNT" in codes
+    assert "SUMMARY_TOO_SHORT_STUDIO" in codes
+    assert any(c.startswith("SUMMARY_WATERY_CLICHE:") for c in codes)
+    assert res.recommended_mode == "retranslate"
+
+    # Now verify alignment failure is caught explicitly when RU has an unexpected extra block
+    res_unaligned = mod.audit_single_chapter(
+        chapter_num=998,
+        source=src,
+        translated=dst,
+        summary_text=summary_text,
+        glossary=synth_glossary,
+        traps=traps,
+        glossary_checker=GlossaryChecker(),
+        quality_auditor=QualityAuditor(),
+    )
+    assert res_unaligned.alignment_ok is False
+    assert any(f.code == "BLOCK_ALIGNMENT_FAILED" for f in res_unaligned.findings)
+    assert res_unaligned.leftover_notices == 1
+
+    # Edge case: adjective "Звёздного Потока" must NOT trigger CONSTELLATION_LOWERCASE_STARS
+    src_adj = Chapter(
+        number=999,
+        title="999 Edge",
+        blocks=(ParagraphBlock("A Constellation gazed down upon the Star Stream."),),
+    )
+    dst_adj = Chapter(
+        number=999,
+        title="999 Граничный случай",
+        blocks=(ParagraphBlock("Созвездие взирало вниз на Звёздный Поток."),),
+    )
+    res_adj = mod.audit_single_chapter(
+        chapter_num=999,
+        source=src_adj,
+        translated=dst_adj,
+        summary_text=None,
+        glossary=synth_glossary,
+        traps=traps,
+        glossary_checker=GlossaryChecker(),
+        quality_auditor=QualityAuditor(),
+    )
+    assert res_adj.constellation_star_downgrades == 0
+    assert any(f.code == "SUMMARY_MISSING" for f in res_adj.findings)

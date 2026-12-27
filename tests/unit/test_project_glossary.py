@@ -47,7 +47,62 @@ def test_project_glossary_integrity_and_invariants() -> None:
     assert by_source["Lee Dansu"].target == by_source["Lee Dansoo"].target == "Ли Дансу"
     assert by_source["Jaehwan"].target == by_source["Jeahwan"].target == "Джэхван"
 
+    # Phase 0 editorial unifications (1A, 2A, 4A, SKILL.md sync)
+    assert by_source["Min Jiwon"].target == by_source["Min Jiwoon"].target == "Мин Дживон"
+    assert "Мин Джиун" in by_source["Min Jiwoon"].forbidden
+    assert (
+        by_source["King of No Killing"].target
+        == by_source["Immortal King"].target
+        == by_source["King of Immortality"].target
+        == "Король Без Убийств"
+    )
+    assert by_source["Mass Production Maker"].target == "Массовый Производитель"
+    assert "Создатель Массового Производства" in by_source["Mass Production Maker"].forbidden
+    assert by_source["Asuka Ren"].target == "Асука Рен"
+    assert "Асука Рэн" in by_source["Asuka Ren"].forbidden
+    assert "Асука Рэн" not in by_source["Asuka Ren"].aliases
+    # 1A: 속박 triad unified
+    assert by_source["Redemption of Truth"].target == by_source["Restraint of Truth"].target == "Оковы Истины"
+    assert by_source["Redemption of Life"].target == by_source["Binding of Life"].target == "Оковы Жизни"
+    assert by_source["Restraint of Emotions"].target == by_source["Binding of Emotions"].target == "Оковы Эмоций"
+    # 2A: studio adaptations for Murim epithets & Korean webnovel slang
+    assert by_source["Cannery Factory"].target == "Цех закатки"
+    assert by_source["Ilgeomtalhon Cheongada"].target == "Чхонха, Одномечный Похититель Душ"
+    assert by_source["Yongcheondo"].target == "Клинок Драконьего Источника"
+
     from orv_ru.translation import lint_glossary
 
     lint_report = lint_glossary(glossary)
     assert lint_report.is_valid, f"Glossary lint failed: {lint_report.issues}"
+
+
+def test_phase0_memory_artifacts_valid_and_compact() -> None:
+    import re
+    import tomllib
+
+    traps_path = PROJECT_ROOT / "glossary" / "mtl_traps.toml"
+    ledger_path = PROJECT_ROOT / "glossary" / "continuity_ledger.md"
+
+    assert traps_path.is_file()
+    assert ledger_path.is_file()
+
+    traps_raw = tomllib.loads(traps_path.read_text(encoding="utf-8"))
+    traps = traps_raw.get("traps", [])
+    assert len(traps) >= 20
+
+    seen_ids: set[str] = set()
+    for trap in traps:
+        tid = trap["id"]
+        assert tid not in seen_ids, f"Duplicate trap id: {tid}"
+        seen_ids.add(tid)
+        for field_name in ("en_pattern", "ru_forbidden_pattern"):
+            pat = trap.get(field_name, "")
+            if pat:
+                re.compile(pat, re.IGNORECASE)
+
+    ledger_text = ledger_path.read_text(encoding="utf-8")
+    # Must stay compact (< 12k tokens; ~30k chars safety budget for Russian markdown)
+    assert len(ledger_text) < 35_000
+    assert "ep_00" in ledger_text and "ep_67" in ledger_text
+    assert "Оковы Истины" in ledger_text and "Оковы Эмоций" in ledger_text and "Оковы Жизни" in ledger_text
+    assert "Массовый Производитель" in ledger_text

@@ -1,0 +1,279 @@
+# Реестр расшифрованных KR→EN MTL-ловушек для «Побочной истории» ORV (cont 553–1068+)
+# Читается детерминированным пре-аудитором `scripts/audit_mtl_and_compression.py`
+# и загружается в контекст каждой сессии-пачки вместе с `glossary/continuity_ledger.md`.
+#
+# Правило пополнения (анти-галлюцинаторный барьер):
+#   Добавлять только подтверждённые по контексту и лору ORV расшифровки KR→EN омонимов.
+#   Никаких сюжетных домыслов; всегда указывать `chapters_seen`.
+
+schema_version = 1
+
+[[traps]]
+id = "immortal_king_no_killing"
+en_pattern = "\\b(?:Immortal\\s+King|King\\s+of\\s+Immortality)\\b"
+kr_origin = "불살의 왕 (Король Без Убийств)"
+ru_canonical = "Король Без Убийств"
+ru_forbidden_pattern = "\\b(?:бессмертн[а-яё]+\\s+корол[а-яё]+|корол[а-яё]+\\s+бессмертн[а-яё]+)\\b"
+context_rule = "Титул и атрибут Ли Дансу (불살 «неубийство» MTL спутал с 불사 «бессмертие»). Всегда переводить как «Король Без Убийств»."
+chapters_seen = [664, 666, 668, 682, 691, 697, 753, 760, 832, 993, 998, 1002, 1003, 1004]
+severity = "error"
+
+[[traps]]
+id = "min_jiwoon_split"
+en_pattern = "\\bMin\\s+Ji-?w(?:oo|o)n\\b"
+kr_origin = "민지원 (Мин Дживон)"
+ru_canonical = "Мин Дживон"
+ru_forbidden_pattern = "\\bмин\\s+джиун[а-яё]*\\b"
+context_rule = "Единый персонаж / каноническая внешность, в которую вселилась Чи Ыню (ж. р., не склоняется). «Мин Джиун» — артефакт разной латинизации (Jiwon/Jiwoon)."
+chapters_seen = [667, 668, 760, 914, 931, 1028, 1031]
+severity = "error"
+
+[[traps]]
+id = "sokbak_truth"
+en_pattern = "\\b(?:Redemption|Restraint|Binding)\\s+of\\s+Truth\\b"
+kr_origin = "진실의 속박 (Оковы Истины)"
+ru_canonical = "Оковы Истины"
+ru_forbidden_pattern = "\\b(?:искуплени[еяюи][а-яё]*|сдерживани[еяюи][а-яё]*)\\s+истины\\b"
+context_rule = "Печать Истории Ю Джунхёка. Ранний EN MTL спутал 속박 (束縛 «оковы/связывание») с 속죄 («искупление»). По решению 1А унифицировано: Оковы Истины / Оковы Эмоций / Оковы Жизни."
+chapters_seen = [683, 697, 699, 703, 721, 722, 749, 774, 788, 801, 1054]
+severity = "error"
+
+[[traps]]
+id = "sokbak_life"
+en_pattern = "\\b(?:Redemption|Restraint|Binding)\\s+of\\s+Life\\b"
+kr_origin = "생명의 속박 (Оковы Жизни)"
+ru_canonical = "Оковы Жизни"
+ru_forbidden_pattern = "\\b(?:искуплени[еяюи][а-яё]*|сдерживани[еяюи][а-яё]*)\\s+жизни\\b"
+context_rule = "Печать Истории Ю Джунхёка (생명의 속박). По решению 1А унифицировано как «Оковы Жизни»."
+chapters_seen = [683, 703, 801]
+severity = "error"
+
+[[traps]]
+id = "sokbak_emotions"
+en_pattern = "\\b(?:(?:Restraint|Binding)\\s+of\\s+Emotions?|Emotional\\s+(?:Restraint|Binding))\\b"
+kr_origin = "감정의 속박 (Оковы Эмоций)"
+ru_canonical = "Оковы Эмоций"
+ru_forbidden_pattern = "\\b(?:подавлени[еяюи][а-яё]*|сдерживани[еяюи][а-яё]*)\\s+эмоций\\b"
+context_rule = "Печать Истории Ю Джунхёка (감정의 속박). По решению 1А унифицировано как «Оковы Эмоций»."
+chapters_seen = [683, 697, 703, 722, 749, 801, 1054]
+severity = "error"
+
+[[traps]]
+id = "tsutsutsu_sparks"
+en_pattern = "\\b(?:tsutsutsu|tsu-?tsu|tsk\\s*,?\\s*tsk)\\b"
+kr_origin = "츠츠츠 / 츠츠츳 (треск искр Вероятности)"
+ru_canonical = "треск искр («чжж», «кзз», «потрескивая»)"
+ru_forbidden_pattern = "(?:\\bискр[а-яё]*\\b.{0,45}\\b(?:тц-тц(?:-тц)?|ц-ц-ц)\\b|\\b(?:тц-тц(?:-тц)?|ц-ц-ц)\\b.{0,45}\\bискр[а-яё]*\\b)"
+context_rule = "В сценах с искрами Вероятности корейское 츠츠츠 — это электрический треск искр, а не раздражённое цоканье языком («тц-тц-тц»)."
+chapters_seen = [610, 661, 784, 860, 861, 865, 880, 1066]
+severity = "warning"
+
+[[traps]]
+id = "ilgeomtalhon_cheongada"
+en_pattern = "\\b(?:Ilgeomtalhon|Ilgumtalhon|Cheongada)\\b"
+kr_origin = "일검탈혼 청하다! (Одномечный Похититель Душ Чхонха + глагольная связка -다!)"
+ru_canonical = "Чхонха, Одномечный Похититель Душ"
+ru_forbidden_pattern = "\\b(?:ильгомтальхон[а-яё]*|чхонга)\\b"
+context_rule = "Корейская связка -다 приклеилась к личному имени Чхонха (청하). По решению 2А муримский эпитет переводится по смыслу с сохранением личного имени."
+chapters_seen = [810]
+severity = "error"
+
+[[traps]]
+id = "yongcheondo_murim"
+en_pattern = "\\bYongcheondo\\b"
+kr_origin = "용천도 (Клинок Драконьего Источника)"
+ru_canonical = "Клинок Драконьего Источника"
+ru_forbidden_pattern = "\\bёнчхондо\\b"
+context_rule = "Прозвище Трансцендентного Первого Мурима. По решению 2А — студийная смысловая адаптация вместо сырого транслита."
+chapters_seen = [810]
+severity = "error"
+
+[[traps]]
+id = "cannery_factory_slang"
+en_pattern = "\\bCannery\\s+Factory\\b"
+kr_origin = "통조림 공장 (веб-новельный сленг: «закатка» автора редактором до сдачи рукописи)"
+ru_canonical = "Цех закатки"
+ru_forbidden_pattern = "\\bконсервн[а-яё]+\\s+цех[а-яё]*\\b"
+context_rule = "Эксклюзивный навык Чи Ыню. По решению 2А передавать студийной адаптацией «Цех закатки» (а не буквальным «Консервный цех»)."
+chapters_seen = [667]
+severity = "warning"
+
+[[traps]]
+id = "acting_human_smoke"
+en_pattern = "\\bActing\\s+Human\\b"
+kr_origin = "연기 인간 (연기 = «дым», омоним «актёрская игра»)"
+ru_canonical = "Дымовой человек"
+ru_forbidden_pattern = "\\b(?:актёрск[а-яё]+|играющ[а-яё]+)\\s+человек[а-яё]*\\b"
+context_rule = "Корейский омоним 연기 (дым vs игра актёра). В контексте навыка — строго «Дымовой человек»."
+chapters_seen = [691, 692, 766]
+severity = "error"
+
+[[traps]]
+id = "one_eyed_odin_vs_gungye"
+en_pattern = "\\bOne-?Eyed\\s+(?:Matreya|Father)\\b"
+kr_origin = "외눈박이 아비 (Один) vs 외눈박이 미륵 (Кун Е)"
+ru_canonical = "Одноглазый Отец (для <Асгарда>/Одина) ≠ Одноглазый Майтрея (Кун Е)"
+ru_forbidden_pattern = "\\bодноглаз[а-яё]+\\s+майтре[а-яё]+\\b"
+context_rule = "Разница в одну букву в MTL (Matreya vs Maitreya). В контексте <Асгарда>/Одина — строго «Одноглазый Отец»; «Одноглазый Майтрея» — только корейское созвездие Кун Е."
+chapters_seen = [708, 709, 731, 955, 1020]
+severity = "warning"
+
+[[traps]]
+id = "characterization_office_calque"
+en_pattern = "\\bcharacterization\\b"
+kr_origin = "캐릭터성 / 인물 설정 (характер / образ персонажа)"
+ru_canonical = "характер / образ / проработка персонажа"
+ru_forbidden_pattern = "\\bперсонализаци[а-яё]+\\b"
+context_rule = "Офисная калька «персонализация» недопустима в литературном и боевом контексте."
+chapters_seen = [644]
+severity = "warning"
+
+[[traps]]
+id = "record_repairer_calque"
+en_pattern = "\\bRecord\\s+Repairer\\b"
+kr_origin = "기록 수복자 (Восстановитель Записей)"
+ru_canonical = "Восстановитель Записей"
+ru_forbidden_pattern = "\\bпочинщик[а-яё]*\\s+записей\\b"
+context_rule = "Легендарный атрибут Ли Хакхёна. Строго «Восстановитель Записей», не «Починщик Записей»."
+chapters_seen = [946, 1003]
+severity = "error"
+
+[[traps]]
+id = "mass_production_maker_drift"
+en_pattern = "\\bMass(?:-Produced|\\s+Production|\\s+Producer)(?:\\s+(?:Maker|Manufacturer))?\\b"
+kr_origin = "대량생산자 (Массовый Производитель)"
+ru_canonical = "Массовый Производитель"
+ru_forbidden_pattern = "\\bсоздател[а-яё]+\\s+массового\\s+производства\\b"
+context_rule = "Каноничный модификатор Созвездия (123 вхождения в корпусе). Синхронизировано в Фазе 0 с SKILL.md."
+chapters_seen = [1049, 1050, 1051, 1052]
+severity = "error"
+
+[[traps]]
+id = "asuka_ren_spelling"
+en_pattern = "\\bAsuka\\s+Ren\\b"
+kr_origin = "아스카 렌 (Асука Рен)"
+ru_canonical = "Асука Рен"
+ru_forbidden_pattern = "\\bасук[а-яё]+\\s+рэн\\b"
+context_rule = "Строго «Асука Рен» через «е» (не «Рэн»)."
+chapters_seen = [1018]
+severity = "error"
+
+[[traps]]
+id = "battle_action_mode_drift"
+en_pattern = "\\bBattle\\s+Action\\s+Mode\\b"
+kr_origin = "전투 액션 모드 (Режим боевого экшена)"
+ru_canonical = "Режим боевого экшена"
+ru_forbidden_pattern = "\\bрежим[а-яё]*\\s+боевого\\s+действия\\b"
+context_rule = "Канон глоссария — «Режим боевого экшена», не «Режим Боевого Действия»."
+chapters_seen = [1018]
+severity = "error"
+
+[[traps]]
+id = "white_blue_energy_drift"
+en_pattern = "\\b(?:White[ -](?:and[ -])?Blue\\s+(?:Steel|Energy)|Baekcheong?-?ganggi|White\\s+Pure\\s+Star\\s+Energy)\\b"
+kr_origin = "백청강기 (Бело-Синяя Сталь)"
+ru_canonical = "Бело-Синяя Сталь"
+ru_forbidden_pattern = "\\bбело-син[а-яё]+\\s+энерги[а-яё]+\\b"
+context_rule = "Аура Киргиоса; строго «Бело-Синяя Сталь», не «Бело-Синяя Энергия»."
+chapters_seen = [719, 1018]
+severity = "error"
+
+[[traps]]
+id = "turtle_dragon_drift"
+en_pattern = "\\bTurtle\\s+Dragon\\b"
+kr_origin = "거북용 (Черепаха-Дракон)"
+ru_canonical = "Черепаха-Дракон"
+ru_forbidden_pattern = "\\b(?:черепаш[а-яё]+\\s+дракон[а-яё]*|дракон-черепах[а-яё]*)\\b"
+context_rule = "Строго «Черепаха-Дракон» (не «Черепаший Дракон» и не «Дракон-Черепаха»)."
+chapters_seen = [1066]
+severity = "error"
+
+[[traps]]
+id = "regression_vitok_drift"
+en_pattern = ""
+kr_origin = "회차 / 회귀 (регрессия)"
+ru_canonical = "регрессия (41-я регрессия, 1863-я регрессия)"
+ru_forbidden_pattern = "\\bвит(?:ок|к[ауеио][а-яё]*)\\b"
+context_rule = "Регрессии Ю Джунхёка и мировых линий всегда называются «регрессия» — не «виток» (допускается только в бытовом значении витка спирали/веревки, проверять вручную)."
+chapters_seen = [947, 1000, 1068]
+severity = "warning"
+
+[[traps]]
+id = "do_island_vs_blade"
+en_pattern = "\\bCreation\\s+Island\\b"
+kr_origin = "창세도 (창세 «творение» + 도 «клинок/меч», омоним «остров»)"
+ru_canonical = "Клинок Творения"
+ru_forbidden_pattern = "\\bостров[а-яё]*\\s+творения\\b"
+context_rule = "Корейское 도 (刀 клинок / 島 остров / 道 путь). Проверять по контексту оружия vs географии."
+chapters_seen = [760]
+severity = "error"
+
+[[traps]]
+id = "bangju_ark_vs_sect_leader"
+en_pattern = "\\b(?:sect|murim|martial).{0,25}\\bark\\b|\\bark\\b.{0,25}\\b(?:sect|murim|master)\\b"
+kr_origin = "방주 (方舟 «ковчег» vs 幫主 «глава секты Мурима»)"
+ru_canonical = "глава секты (в Муриме) / Последний Ковчег (в космологии ORV)"
+ru_forbidden_pattern = ""
+context_rule = "В сценах Мурима слово «ark» почти всегда означает главу секты/клана (幫主), а не корабль/ковчег."
+chapters_seen = [710, 810]
+severity = "warning"
+
+[[traps]]
+id = "japda_caught_vs_slain"
+en_pattern = "\\b(?:caught|captured)\\s+(?:the\\s+)?(?:boss|monster|outer\\s+god|constellation|disaster|dragon|king)\\b"
+kr_origin = "잡다 / 잡히다 (в игровом/боевом контексте = «убить / повергнуть», не «схватить»)"
+ru_canonical = "убить / повергнуть / одолеть (монстра, босса)"
+ru_forbidden_pattern = ""
+context_rule = "Если речь о бое с монстром/боссом/Внешним Богом, корейское 잡다 означает «прикончить/повалить», а не «поймать живьём»."
+chapters_seen = [660, 720, 850]
+severity = "warning"
+
+[[traps]]
+id = "breaking_the_sky_river"
+en_pattern = "\\bBreaking\\s+the\\s+Sky\\s+River\\b"
+kr_origin = "파천강기 (강기 «могучая аура меча», MTL спутал с 강 «река»)"
+ru_canonical = "Аура Пхачхон"
+ru_forbidden_pattern = "\\bрек[аиеуо][а-яё]*\\s+(?:пхачхон|рассекающ[а-яё]+\\s+небеса)\\b"
+context_rule = "Корейское 강기 (罡氣) — боевая аура, не «река»."
+chapters_seen = [670, 720]
+severity = "error"
+
+[[traps]]
+id = "great_hall_vs_rift"
+en_pattern = "\\bGreat\\s+Hall\\b"
+kr_origin = "대홀 (Great Hole = Великий Разлом)"
+ru_canonical = "Великий Разлом"
+ru_forbidden_pattern = "\\bвелик[а-яё]+\\s+зал[а-яё]*\\b"
+context_rule = "Фонетическая путаница hole/hall в корейском заимствовании 대홀."
+chapters_seen = [650, 780, 810]
+severity = "error"
+
+[[traps]]
+id = "bakssi_gourd_vs_surname"
+en_pattern = "\\b(?:gourd\\s+seeds?|Mr\\.?\\s+Park)\\b"
+kr_origin = "박씨 (семена тыквы в сказке о Хынбу vs фамилия Пак)"
+ru_canonical = "проверять по контексту: «семена тыквы» (сказка) vs «Пак» (фамилия)"
+ru_forbidden_pattern = ""
+context_rule = "Омоним 박씨; сверять с текущей сценой и перечнем персонажей."
+chapters_seen = [620, 700]
+severity = "warning"
+
+[[traps]]
+id = "odok_misreading_vs_five_dogs"
+en_pattern = "\\b(?:Five\\s+Dogs|O-?dok)\\b"
+kr_origin = "오독 (誤讀 «ошибочное прочтение» vs 五狗)"
+ru_canonical = "Ассоциация Ошибочного Прочтения (오독회)"
+ru_forbidden_pattern = "\\bпять\\s+собак\\b"
+context_rule = "Название объединения читателей-антагонистов в Побочной истории."
+chapters_seen = [665, 667]
+severity = "error"
+
+[[traps]]
+id = "constellation_lowercase_stars"
+en_pattern = "\\bConstellations?\\b"
+kr_origin = "성좌 (Созвездие)"
+ru_canonical = "Созвездие (всегда с заглавной буквы)"
+ru_forbidden_pattern = ""
+context_rule = "В сжатых главах 851–1068 слово «Constellations» часто деградировало до строчного «звёзд»; проверяется отдельным детектором в пре-аудиторе."
+chapters_seen = [851, 900, 960, 1020]
+severity = "warning"

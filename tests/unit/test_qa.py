@@ -3,6 +3,7 @@ from pathlib import Path
 
 from orv_ru.app.cli import main
 from orv_ru.domain.blocks import (
+    ImageBlock,
     NoticeBlock,
     OuterGodBlock,
     ParagraphBlock,
@@ -376,3 +377,40 @@ default_theme = "dark"
     assert res["saved"] is False
     assert res["qa_audit"]["error_count"] >= 1
     assert not (tr_dir / "1.txt").exists()
+
+
+def test_qa_phase0_mtl_and_img_caption_rules() -> None:
+    dst = Chapter(
+        number=880,
+        title="880 Тест",
+        blocks=(
+            ParagraphBlock("Тц-тц-тц — по его плечу пробежали белые искры Вероятности."),
+            ParagraphBlock("Над ареной рассыпались искры: «ц-ц-ц-ц!»"),
+            ParagraphBlock("— Тц-тц-тц, — недовольно цокнул языком старик."),
+            ParagraphBlock("Он назвал себя Королём Бессмертных."),
+            ParagraphBlock("Легенда о Бессмертном Короле пугала всех."),
+            ParagraphBlock("Атрибут «Починщик Записей» активирован."),
+            ParagraphBlock("Мин Джиун нахмурилась."),
+            ParagraphBlock("Мин Дживон и Восстановитель Записей, Король Без Убийств."),
+            ImageBlock("795_jeahwan.png", "Jeahwan Image"),
+            ImageBlock("796_ok.png", "Джэхван с обнажённым мечом"),
+            ImageBlock("797_latin.png", "Monarch Slayer portrait"),
+        ),
+    )
+
+    rep = QualityAuditor().audit_chapter(dst, None)
+    codes_by_block = {(i.block_index, i.code, i.severity.value) for i in rep.issues}
+
+    assert (0, "TSK_SPARKS_MTL", "warning") in codes_by_block
+    assert (1, "TSK_SPARKS_MTL", "warning") in codes_by_block
+    # Ordinary tongue-clicking without sparks must NOT trigger TSK_SPARKS_MTL
+    assert not any(i.block_index == 2 and i.code == "TSK_SPARKS_MTL" for i in rep.issues)
+    assert (3, "FORBIDDEN_RU_IMMORTAL_KING_DANSU", "error") in codes_by_block
+    assert (4, "FORBIDDEN_RU_IMMORTAL_KING_DANSU", "error") in codes_by_block
+    assert (5, "FORBIDDEN_RU_RECORD_REPAIRER", "error") in codes_by_block
+    assert (6, "FORBIDDEN_RU_MIN_JIWOON", "error") in codes_by_block
+    # Canonical forms must pass cleanly
+    assert not any(i.block_index == 7 for i in rep.issues)
+    assert (8, "UNTRANSLATED_IMG_CAPTION", "warning") in codes_by_block
+    assert not any(i.block_index == 9 for i in rep.issues)
+    assert (10, "UNTRANSLATED_IMG_CAPTION", "warning") in codes_by_block

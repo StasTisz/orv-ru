@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from orv_ru.domain.blocks import Block, BlockKind, NoticeBlock, ParagraphBlock
+from orv_ru.domain.blocks import Block, BlockKind, ImageBlock, NoticeBlock, ParagraphBlock
 from orv_ru.domain.chapter import Chapter
 from orv_ru.domain.validation import Severity, ValidationIssue, ValidationReport
 from orv_ru.qa.models import align_source_blocks
@@ -58,6 +58,15 @@ _CALQUE_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = (
         re.compile(r"(?<![а-яё-])([а-яё]{3,})\s+\1(?![а-яё-])", re.IGNORECASE),
         "Случайный повтор одного и того же слова подряд.",
     ),
+    (
+        "TSK_SPARKS_MTL",
+        re.compile(
+            r"(?:\bискр[а-яё]*\b.{0,60}\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,})\b|"
+            r"\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,})\b.{0,60}\bискр[а-яё]*\b)",
+            re.IGNORECASE,
+        ),
+        "MTL-звукоподражание «тц-тц/ц-ц-ц» рядом с искрами (корейское 츠츠츠 — треск искр, не цоканье).",
+    ),
 )
 
 _EN_NEGATION_RE = re.compile(
@@ -84,6 +93,9 @@ _LEAKED_NOTICE_TAG_RE = re.compile(r"^\s*<\?>")
 _ONE_EYED_MAITREYA_RE = re.compile(r"Одноглаз\w+\s+Майтре\w+", re.IGNORECASE)
 _ASGARD_CONTEXT_RE = re.compile(r"Асгард", re.IGNORECASE)
 _ODIN_CONTEXT_RE = re.compile(r"(?<![.!?\n«—]\s)\bОдин(?:а|у|е|ом)?\b")
+_IMG_PLACEHOLDER_LATIN_RE = re.compile(r"\b(?:Image|Illustration|Photo|Cover)\b", re.IGNORECASE)
+_IMG_HAS_LATIN_WORD_RE = re.compile(r"[A-Za-z]{3,}")
+_IMG_HAS_CYRILLIC_RE = re.compile(r"[А-Яа-яЁё]")
 
 _GLOBAL_FORBIDDEN_RU_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = (
     (
@@ -118,6 +130,24 @@ _GLOBAL_FORBIDDEN_RU_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = (
             re.IGNORECASE,
         ),
         "Наречие пишется слитно («вдвоём», «всемером» и т. п.).",
+    ),
+    (
+        "FORBIDDEN_RU_IMMORTAL_KING_DANSU",
+        re.compile(
+            r"\b(?:корол[а-яё]+\s+бессмертн[а-яё]+|бессмертн[а-яё]+\s+корол[а-яё]+)\b",
+            re.IGNORECASE,
+        ),
+        "Сверьте с титулом Ли Дансу (불살의 왕): канонично «Король Без Убийств», а не «Бессмертный Король / Король Бессмертных».",
+    ),
+    (
+        "FORBIDDEN_RU_RECORD_REPAIRER",
+        re.compile(r"\bпочинщик[а-яё]*\s+записей\b", re.IGNORECASE),
+        "Использовать каноничное «Восстановитель Записей» вместо «Починщик Записей».",
+    ),
+    (
+        "FORBIDDEN_RU_MIN_JIWOON",
+        re.compile(r"\bмин\s+джиун[а-яё]*\b", re.IGNORECASE),
+        "Использовать каноничное «Мин Дживон» вместо MTL-раздвоения «Мин Джиун».",
     ),
 )
 
@@ -180,6 +210,9 @@ class QualityAuditor:
         src_by_idx = align_source_blocks(source, translated)
 
         for idx, block in enumerate(translated.blocks):
+            if isinstance(block, ImageBlock):
+                self._check_image_caption(block, idx, issues)
+                continue
             if not block.is_translatable:
                 continue
 
@@ -574,6 +607,26 @@ class QualityAuditor:
                     code="NEGATION_POLARITY_MISMATCH",
                     severity=Severity.WARNING,
                     message="В оригинале есть явное отрицание, но в переводе не найдено отрицательных маркеров.",
+                    block_index=block_index,
+                )
+            )
+
+    @staticmethod
+    def _check_image_caption(
+        block: ImageBlock,
+        block_index: int,
+        issues: list[ValidationIssue],
+    ) -> None:
+        alt = block.alt.strip()
+        if alt and (
+            _IMG_PLACEHOLDER_LATIN_RE.search(alt)
+            or (_IMG_HAS_LATIN_WORD_RE.search(alt) and not _IMG_HAS_CYRILLIC_RE.search(alt))
+        ):
+            issues.append(
+                ValidationIssue(
+                    code="UNTRANSLATED_IMG_CAPTION",
+                    severity=Severity.WARNING,
+                    message=f"Непереведённая латинская подпись у тега <img>: '{alt}'.",
                     block_index=block_index,
                 )
             )
