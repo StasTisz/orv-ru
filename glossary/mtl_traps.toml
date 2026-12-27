@@ -30,42 +30,42 @@ severity = "error"
 
 [[traps]]
 id = "sokbak_truth"
-en_pattern = "\\b(?:Redemption|Restraint|Binding)\\s+of\\s+Truth\\b"
+en_pattern = "\\b(?:Redemption|Restraint|Binding|Restriction)\\s+of\\s+Truth\\b"
 kr_origin = "진실의 속박 (Оковы Истины)"
 ru_canonical = "Оковы Истины"
-ru_forbidden_pattern = "\\b(?:искуплени[еяюи][а-яё]*|сдерживани[еяюи][а-яё]*)\\s+истины\\b"
+ru_forbidden_pattern = "\\b(?:искуплени[еяюи][а-яё]*|сдерживани[еяюи][а-яё]*|ограничени[еяюи][а-яё]*)\\s+истины\\b"
 context_rule = "Печать Истории Ю Джунхёка. Ранний EN MTL спутал 속박 (束縛 «оковы/связывание») с 속죄 («искупление»). По решению 1А унифицировано: Оковы Истины / Оковы Эмоций / Оковы Жизни."
-chapters_seen = [683, 697, 699, 703, 721, 722, 749, 774, 788, 801, 1054]
+chapters_seen = [683, 697, 699, 703, 721, 722, 749, 774, 788, 801, 1054, 1062]
 severity = "error"
 
 [[traps]]
 id = "sokbak_life"
-en_pattern = "\\b(?:Redemption|Restraint|Binding)\\s+of\\s+Life\\b"
+en_pattern = "\\b(?:Redemption|Restraint|Binding|Restriction)\\s+of\\s+Life\\b"
 kr_origin = "생명의 속박 (Оковы Жизни)"
 ru_canonical = "Оковы Жизни"
-ru_forbidden_pattern = "\\b(?:искуплени[еяюи][а-яё]*|сдерживани[еяюи][а-яё]*)\\s+жизни\\b"
+ru_forbidden_pattern = "\\b(?:искуплени[еяюи][а-яё]*|сдерживани[еяюи][а-яё]*|ограничени[еяюи][а-яё]*)\\s+жизни\\b"
 context_rule = "Печать Истории Ю Джунхёка (생명의 속박). По решению 1А унифицировано как «Оковы Жизни»."
-chapters_seen = [683, 703, 801]
+chapters_seen = [683, 703, 801, 1062]
 severity = "error"
 
 [[traps]]
 id = "sokbak_emotions"
-en_pattern = "\\b(?:(?:Restraint|Binding)\\s+of\\s+Emotions?|Emotional\\s+(?:Restraint|Binding))\\b"
+en_pattern = "\\b(?:(?:Restraint|Binding|Restriction)\\s+of\\s+Emotions?|Emotional\\s+(?:Restraint|Binding|Restriction))\\b"
 kr_origin = "감정의 속박 (Оковы Эмоций)"
 ru_canonical = "Оковы Эмоций"
-ru_forbidden_pattern = "\\b(?:подавлени[еяюи][а-яё]*|сдерживани[еяюи][а-яё]*)\\s+эмоций\\b"
+ru_forbidden_pattern = "\\b(?:подавлени[еяюи][а-яё]*|сдерживани[еяюи][а-яё]*|ограничени[еяюи][а-яё]*)\\s+эмоций\\b"
 context_rule = "Печать Истории Ю Джунхёка (감정의 속박). По решению 1А унифицировано как «Оковы Эмоций»."
-chapters_seen = [683, 697, 703, 722, 749, 801, 1054]
+chapters_seen = [683, 697, 703, 722, 749, 801, 1054, 1062]
 severity = "error"
 
 [[traps]]
 id = "tsutsutsu_sparks"
-en_pattern = "\\b(?:tsutsutsu|tsu-?tsu|tsk\\s*,?\\s*tsk)\\b"
+en_pattern = "\\b(?:tsutsutsu|tsu-?tsu|tsk\\s*,?\\s*tsk|tzz?tzz?t?z*)\\b"
 kr_origin = "츠츠츠 / 츠츠츳 (треск искр Вероятности)"
 ru_canonical = "треск искр («чжж», «кзз», «потрескивая»)"
 ru_forbidden_pattern = "(?:\\bискр[а-яё]*\\b.{0,60}\\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,}|цу(?:-цу){2,})\\b|\\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,}|цу(?:-цу){2,})\\b.{0,60}\\bискр[а-яё]*\\b)"
 context_rule = "В сценах с искрами Вероятности корейское 츠츠츠 — это электрический треск искр, а не раздражённое цоканье языком («тц-тц-тц») и не «цу-цу-цу-цу»."
-chapters_seen = [610, 661, 783, 784, 860, 861, 865, 880, 967, 971, 973, 986, 987, 988, 995, 997, 998, 999, 1001, 1005, 1009, 1015, 1018, 1023, 1026, 1066]
+chapters_seen = [610, 661, 783, 784, 860, 861, 865, 880, 967, 971, 973, 986, 987, 988, 995, 997, 998, 999, 1001, 1005, 1009, 1015, 1018, 1023, 1026, 1029, 1064, 1066]
 severity = "warning"
 
 [[traps]]
@@ -150,12 +150,12 @@ severity = "error"
 
 [[traps]]
 id = "asuka_ren_spelling"
-en_pattern = "\\bAsuka\\s+Ren\\b"
+en_pattern = "\\b(?:Asuka\\s+Ren|Ren-ssi)\\b"
 kr_origin = "아스카 렌 (Асука Рен)"
 ru_canonical = "Асука Рен"
-ru_forbidden_pattern = "\\bасук[а-яё]+\\s+рэн\\b"
-context_rule = "Строго «Асука Рен» через «е» (не «Рэн»)."
-chapters_seen = [1018, 1019]
+ru_forbidden_pattern = "\\bасук[а-яё]+\\s+рэн\\b|\\bрэн-сси\\b"
+context_rule = "Строго «Асука Рен» / «Рен-сси» через «е» (не «Рэн»)."
+chapters_seen = [1018, 1019, 1046, 1053]
 severity = "error"
 
 [[traps]]
@@ -205,7 +205,7 @@ kr_origin = "회차 / 회귀 (регрессия)"
 ru_canonical = "регрессия (41-я регрессия, 1863-я регрессия)"
 ru_forbidden_pattern = "\\bвит(?:ок|к[ауеио][а-яё]*)\\b"
 context_rule = "Регрессии Ю Джунхёка и мировых линий всегда называются «регрессия» — не «виток» (допускается только в бытовом значении витка спирали/веревки, проверять вручную)."
-chapters_seen = [947, 1000, 1017, 1021, 1022, 1023, 1068]
+chapters_seen = [947, 1000, 1017, 1021, 1022, 1023, 1063, 1064, 1065, 1066, 1067, 1068]
 severity = "warning"
 
 [[traps]]
@@ -370,12 +370,12 @@ severity = "error"
 
 [[traps]]
 id = "longing_vs_destruction"
-en_pattern = "\\b(?:living\\s+in\\s+longing|enjoy\\s+even\\s+their\\s+longing|leading\\s+to\\s+longing|world\\s+will\\s+yearn)\\b"
+en_pattern = "\\b(?:living\\s+in\\s+longing|enjoy\\s+even\\s+their\\s+longing|leading\\s+to\\s+longing|world\\s+will\\s+yearn|false\\s+yearning\\s+of\\s+'Ragnarok')\\b"
 kr_origin = "멸망 (разрушение/гибель) vs 열망 (стремление/тоска)"
 ru_canonical = "гибель / разрушение (не «тоска»)"
-ru_forbidden_pattern = "\\bжить\\s+в\\s+тоске\\b|\\bжить\\s+в\\s+ожидании\\b|\\bвесь\\s+мир\\s+будет\\s+тосковать\\b"
-context_rule = "Корейское 멸망 («гибель/разрушение»), которое MTL систематически путает с 열망 («тоска/стремление») — гл. 953, 958, 959."
-chapters_seen = [953, 958, 959]
+ru_forbidden_pattern = "\\bжить\\s+в\\s+тоске\\b|\\bжить\\s+в\\s+ожидании\\b|\\bвесь\\s+мир\\s+будет\\s+тосковать\\b|\\bфальшив[а-яё]+\\s+тоск[а-яё]+\\s+«рагнарёка»"
+context_rule = "Корейское 멸망 («гибель/разрушение»), которое MTL систематически путает с 열망 («тоска/стремление») — гл. 953, 958, 959, 1027."
+chapters_seen = [953, 958, 959, 1027]
 severity = "warning"
 
 [[traps]]
@@ -530,12 +530,12 @@ severity = "error"
 
 [[traps]]
 id = "jineon_incantation_mantra_true_voice"
-en_pattern = "\\b(?:cast\\s+my\\s+incantation|single\\s+mantra|modest\\s+mantra|with\\s+a\\s+mantra)\\b"
+en_pattern = "\\b(?:cast\\s+my\\s+incantation|single\\s+mantra|modest\\s+mantra|with\\s+a\\s+mantra|stopped\\s+even\\s+his\\s+incantations)\\b"
 kr_origin = "진언 (眞言 «Истинный Голос» в ORV vs «мантра/заклинание»)"
 ru_canonical = "Истинный Голос"
-ru_forbidden_pattern = "\\b(?:произнёс\\s+заклинание|в\\s+одну\\s+мантру|скромная\\s+мантра|с\\s+помощью\\s+мантр[а-яё]+)\\b"
-context_rule = "Речь Созвездий в теге Истинного Голоса (гл. 969, 975, 982 и др.)."
-chapters_seen = [969, 975, 982]
+ru_forbidden_pattern = "\\b(?:произнёс\\s+заклинание|в\\s+одну\\s+мантру|скромная\\s+мантра|с\\s+помощью\\s+мантр[а-яё]+|оборвал\\s+даже\\s+свои\\s+заклинания)\\b"
+context_rule = "Речь Созвездий в теге Истинного Голоса (гл. 969, 975, 982, 1027 и др.)."
+chapters_seen = [969, 975, 982, 1027]
 severity = "warning"
 
 [[traps]]
@@ -580,12 +580,12 @@ severity = "error"
 
 [[traps]]
 id = "recorder_flute_vs_dictaphone"
-en_pattern = "\\b(?:pulled\\s+out\\s+(?:something\\s+like\\s+)?(?:a|his)\\s+recorder|hitting\\s+Odin.{0,20}with\\s+a\\s+recorder|broken\\s+recorder)\\b"
+en_pattern = "\\b(?:pulled\\s+out\\s+(?:something\\s+like\\s+)?(?:a|his)\\s+recorder|hitting\\s+Odin.{0,20}with\\s+a\\s+recorder|broken\\s+recorder|piece\\s+of\\s+a\\s+recorder|holding\\s+a\\s+recorder|recorder\\s+sound)\\b"
 kr_origin = "리코더 (блокфлейта — английский омоним recorder «диктофон»)"
 ru_canonical = "блокфлейта"
 ru_forbidden_pattern = "\\b(?:диктофон[а-яё]*|магнитофон[а-яё]*)\\b"
-context_rule = "В гл. 990, 992 и 997 Посейдон таскает с собой блокфлейту (리코더), которую EN MTL ошибочно перевёл как диктофон/магнитофон."
-chapters_seen = [990, 992, 997]
+context_rule = "В гл. 990, 992, 997, 1048, 1050 и 1063 Посейдон таскает с собой блокфлейту (리코더), которую EN MTL ошибочно перевёл как диктофон/магнитофон."
+chapters_seen = [990, 992, 997, 1048, 1050, 1063]
 severity = "error"
 
 [[traps]]
@@ -610,12 +610,12 @@ severity = "error"
 
 [[traps]]
 id = "new_murim_earth_district"
-en_pattern = "\\bNew\\s+Murim\\s+Earth\\b"
+en_pattern = "\\bNew\\s+(?:Murim|Martial\\s+Arts)\\s+Earth\\b"
 kr_origin = "신무림지구 (지구 地區 «район» vs 地球 «Земля»)"
 ru_canonical = "Новый Район Мурима"
-ru_forbidden_pattern = "\\bземл[а-яё]+\\s+нового\\s+мурима\\b"
-context_rule = "Корейский омоним 지구: речь о «Новом Районе Мурима» (New Murim District), а не о «Земле Нового Мурима» (гл. 995, 1040)."
-chapters_seen = [995, 1040]
+ru_forbidden_pattern = "\\b(?:земл[а-яё]+\\s+нового\\s+мурима|нов[а-яё]+\\s+земл[а-яё]+\\s+мурима)\\b"
+context_rule = "Корейский омоним 지구: речь о «Новом Районе Мурима» (New Murim District), а не о «Земле Нового Мурима» / «Новой Земле Мурима» (гл. 995, 1040, 1051)."
+chapters_seen = [995, 1040, 1051]
 severity = "error"
 
 [[traps]]
@@ -720,12 +720,12 @@ severity = "error"
 
 [[traps]]
 id = "golden_headband_vs_cage_third_dokja"
-en_pattern = "Demon\\s+King\\s+of\\s+Salvation,\\s+the\\s+Great\\s+King\\s+of\\s+Fear,\\s+the\\s+Prisoner\\s+of\\s+the\\s+Golden\\s+Headband"
+en_pattern = "Demon\\s+King\\s+of\\s+Salvation,\\s+the\\s+Great\\s+King\\s+of\\s+Fear,\\s+the\\s+Prisoner\\s+of\\s+the\\s+Golden\\s+Headband|The\\s+story\\s+'Prisoner\\s+of\\s+the\\s+Golden\\s+Headband'\\s+begins\\s+its\\s+narration!"
 kr_origin = "금색 새장의 죄수 (Третий Ким Докча — «Узник Золотой Клетки») vs 긴고아의 죄수 (Сунь Укун — «Узник Золотого Обруча»)"
 ru_canonical = "Узник Золотой Клетки (в перечне фрагментов Ким Докчи)"
-ru_forbidden_pattern = "Великий\\s+Король\\s+Страха,\\s+Узник\\s+Золотого\\s+Обруча\\s+и\\s+мой\\s+брат"
-context_rule = "В гл. 1016 EN MTL ошибочно подставил прозвище Сунь Укуна вместо модификатора Третьего Ким Докчи («Узник Золотой Клетки»)."
-chapters_seen = [1016]
+ru_forbidden_pattern = "Великий\\s+Король\\s+Страха,\\s+Узник\\s+Золотого\\s+Обруча\\s+и\\s+мой\\s+брат|История\\s+«Узник\\s+Золотого\\s+Обруча»\\s+начинает\\s+своё\\s+повествование!"
+context_rule = "В гл. 1016 и 1032 EN MTL ошибочно подставил прозвище Сунь Укуна вместо модификатора Третьего Ким Докчи («Узник Золотой Клетки»)."
+chapters_seen = [1016, 1032]
 severity = "error"
 
 [[traps]]
@@ -790,12 +790,72 @@ severity = "error"
 
 [[traps]]
 id = "guardian_great_horned_leg_heimdall"
-en_pattern = "\\bGuardian\\s+of\\s+the\\s+Great\\s+Horned\\s+Legs?\\b"
-kr_origin = "큰 뿔 다리의 수호자 (다리 = «мост» Биврёст, EN MTL спутал с «нога»)"
+en_pattern = "\\bGuardian\\s+of\\s+the\\s+Great\\s+(?:Horned\\s+Legs?|Water\\s+Bridge)\\b"
+kr_origin = "큰 뿔 다리의 수호자 (다리 = «мост» Биврёст, EN MTL спутал с «нога»; в гл. 1027 뿔 «рог» спутан с 물 «вода»)"
 ru_canonical = "Страж Великого Рогатого Моста"
-ru_forbidden_pattern = "\\bхранител[а-яё]*\\s+великого\\s+рога\\b(?!того\\s+моста)"
-context_rule = "Модификатор Хеймдалля в гл. 1025–1026; канон глоссария — «Страж Великого Рогатого Моста»."
-chapters_seen = [1025, 1026]
+ru_forbidden_pattern = "\\bхранител[а-яё]*\\s+великого\\s+(?:рога(?!того\\s+моста)|водного\\s+моста)"
+context_rule = "Модификатор Хеймдалля в гл. 1025–1027; канон глоссария — «Страж Великого Рогатого Моста»."
+chapters_seen = [1025, 1026, 1027]
+severity = "error"
+
+[[traps]]
+id = "realm_of_fear_tsarstvo"
+en_pattern = "\\bRealm\\s+of\\s+Fear\\b"
+kr_origin = "공포의 영역 (Измерение Страха)"
+ru_canonical = "Измерение Страха"
+ru_forbidden_pattern = "\\bцарств[а-яё]*\\s+страха\\b"
+context_rule = "В гл. 1058 EN MTL передал 공포의 영역 как Realm of Fear («Царство Страха»); канон глоссария — «Измерение Страха»."
+chapters_seen = [1058]
+severity = "error"
+
+[[traps]]
+id = "huangdi_vs_emperor_nebula"
+en_pattern = "<Huangdi>"
+kr_origin = "<황제> (Туманность <Император> 皇帝 vs индивидуальный бог Хуанди 黃帝)"
+ru_canonical = "<Император> (Туманность); имя отдельного Созвездия Хуанди сохраняется"
+ru_forbidden_pattern = "<хуанди>"
+context_rule = "В гл. 1041 EN MTL перевёл название китайской Туманности <Emperor> (<황제>) как <Huangdi> (по омониму Жёлтого Императора)."
+chapters_seen = [1041]
+severity = "error"
+
+[[traps]]
+id = "killed_world_snake_we_vs_she"
+en_pattern = "Was\\s+it\\s+when\\s+we\\s+killed\\s+the\\s+World\\s+Snake\\?"
+kr_origin = "опущенное подлежащее в корейском (Ямата-но Ороти убила Чон Хивон, а не рассказчик)"
+ru_canonical = "Когда она убила Мирового Змея?"
+ru_forbidden_pattern = "когда\\s+мы\\s+убили\\s+мирового\\s+змея"
+context_rule = "В гл. 1036 рассказчик спал в Нефритовой вазе Янджи и не участвовал в убийстве Мирового Змея; EN MTL подставил «we» вместо «she»."
+chapters_seen = [1036]
+severity = "error"
+
+[[traps]]
+id = "eyes_off_me_and_him_1041"
+en_pattern = "did\\s+not\\s+take\\s+his\\s+eyes\\s+off\\s+me\\s+and\\s+him"
+kr_origin = "сбой местоимений в дуэли взглядов со Снежным Ким Докчей"
+ru_canonical = "Мы не отводили взглядов друг от друга."
+ru_forbidden_pattern = "ни\\s+от\\s+меня,\\s+ни\\s+от\\s+него"
+context_rule = "В гл. 1041 EN MTL породил бессмысленное третье лицо («off me and him») при описании взаимного взгляда рассказчика и Снежного Ким Докчи."
+chapters_seen = [1041]
+severity = "error"
+
+[[traps]]
+id = "hall_vs_hole_four_kings"
+en_pattern = "staying\\s+in\\s+the\\s+'hole'"
+kr_origin = "홀 (Зал Четырёх Королей vs английский омоним hole «дыра»)"
+ru_canonical = "в «Зале»"
+ru_forbidden_pattern = "сидел\\s+в\\s+«дыре»"
+context_rule = "В гл. 1045 EN MTL спутал 홀 («Зал» Четырёх Королей) с английским омонимом hole («дыра»)."
+chapters_seen = [1045]
+severity = "error"
+
+[[traps]]
+id = "hophus_hofud_sword"
+en_pattern = "\\bhophus\\b"
+kr_origin = "호푸드 (Хофуд — меч Хеймдалля, искажённый EN MTL в hophus)"
+ru_canonical = "Хофуд (меч Хеймдалля)"
+ru_forbidden_pattern = "пустила\\s+корни\\s+прямо\\s+у\\s+него\\s+в\\s+груди"
+context_rule = "В гл. 1027 (стр. 45) EN MTL исказил название меча Хеймдалля (Хофуд, 호푸드) в hophus; восстанавливать по контексту гл. 1026."
+chapters_seen = [1027]
 severity = "error"
 
 [[traps]]
