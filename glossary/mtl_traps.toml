@@ -65,7 +65,7 @@ kr_origin = "츠츠츠 / 츠츠츳 (треск искр Вероятности)"
 ru_canonical = "треск искр («чжж», «кзз», «потрескивая»)"
 ru_forbidden_pattern = "(?:\\bискр[а-яё]*\\b.{0,60}\\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,}|цу(?:-цу){2,})\\b|\\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,}|цу(?:-цу){2,})\\b.{0,60}\\bискр[а-яё]*\\b)"
 context_rule = "В сценах с искрами Вероятности корейское 츠츠츠 — это электрический треск искр, а не раздражённое цоканье языком («тц-тц-тц») и не «цу-цу-цу-цу»."
-chapters_seen = [610, 661, 783, 784, 860, 861, 865, 880, 967, 971, 973, 986, 987, 988, 1066]
+chapters_seen = [610, 661, 783, 784, 860, 861, 865, 880, 967, 971, 973, 986, 987, 988, 995, 997, 998, 999, 1001, 1005, 1009, 1015, 1018, 1023, 1026, 1066]
 severity = "warning"
 
 [[traps]]
@@ -155,7 +155,7 @@ kr_origin = "아스카 렌 (Асука Рен)"
 ru_canonical = "Асука Рен"
 ru_forbidden_pattern = "\\bасук[а-яё]+\\s+рэн\\b"
 context_rule = "Строго «Асука Рен» через «е» (не «Рэн»)."
-chapters_seen = [1018]
+chapters_seen = [1018, 1019]
 severity = "error"
 
 [[traps]]
@@ -205,7 +205,7 @@ kr_origin = "회차 / 회귀 (регрессия)"
 ru_canonical = "регрессия (41-я регрессия, 1863-я регрессия)"
 ru_forbidden_pattern = "\\bвит(?:ок|к[ауеио][а-яё]*)\\b"
 context_rule = "Регрессии Ю Джунхёка и мировых линий всегда называются «регрессия» — не «виток» (допускается только в бытовом значении витка спирали/веревки, проверять вручную)."
-chapters_seen = [947, 1000, 1068]
+chapters_seen = [947, 1000, 1017, 1021, 1022, 1023, 1068]
 severity = "warning"
 
 [[traps]]
@@ -540,12 +540,12 @@ severity = "warning"
 
 [[traps]]
 id = "munjang_emblem_crest_vs_sentence"
-en_pattern = "\\b(?:Seeing\\s+those\\s+emblems|using\\s+a\\s+'crest')\\b"
+en_pattern = "\\b(?:Seeing\\s+those\\s+emblems|using\\s+a\\s+'crest'|Snowfield's\\s+crests)\\b"
 kr_origin = "문장 (文章 «предложение/строка» Регистратора vs 紋章 «эмблема/герб/crest»)"
 ru_canonical = "строки / предложения"
 ru_forbidden_pattern = "\\bиспользовал\\s+«печать»\\b"
-context_rule = "Омоним 문장 в сценах записей Асмодея (гл. 976, 977)."
-chapters_seen = [976, 977]
+context_rule = "Омоним 문장 в сценах записей Асмодея и Снежного Ким Докчи (гл. 976, 977, 1000)."
+chapters_seen = [976, 977, 1000]
 severity = "warning"
 
 [[traps]]
@@ -580,12 +580,12 @@ severity = "error"
 
 [[traps]]
 id = "recorder_flute_vs_dictaphone"
-en_pattern = "\\b(?:pulled\\s+out\\s+(?:something\\s+like\\s+)?(?:a|his)\\s+recorder|hitting\\s+Odin.{0,20}with\\s+a\\s+recorder)\\b"
+en_pattern = "\\b(?:pulled\\s+out\\s+(?:something\\s+like\\s+)?(?:a|his)\\s+recorder|hitting\\s+Odin.{0,20}with\\s+a\\s+recorder|broken\\s+recorder)\\b"
 kr_origin = "리코더 (блокфлейта — английский омоним recorder «диктофон»)"
 ru_canonical = "блокфлейта"
-ru_forbidden_pattern = "\\bдиктофон[а-яё]*\\b"
-context_rule = "В гл. 990 и 992 Посейдон таскает с собой блокфлейту (리코더), которую EN MTL ошибочно перевёл как диктофон."
-chapters_seen = [990, 992]
+ru_forbidden_pattern = "\\b(?:диктофон[а-яё]*|магнитофон[а-яё]*)\\b"
+context_rule = "В гл. 990, 992 и 997 Посейдон таскает с собой блокфлейту (리코더), которую EN MTL ошибочно перевёл как диктофон/магнитофон."
+chapters_seen = [990, 992, 997]
 severity = "error"
 
 [[traps]]
@@ -594,8 +594,8 @@ en_pattern = "\\brestaurant\\s+district\\b"
 kr_origin = "식당 구역 / 식당 쪽 (заводская столовая vs «ресторанный ряд»)"
 ru_canonical = "заводская столовая"
 ru_forbidden_pattern = "\\bресторанн[а-яё]+\\s+ряд[а-яё]*\\b"
-context_rule = "Речь о столовой заброшенного завода-тюрьмы (гл. 992), а не об уличном ресторанном ряде."
-chapters_seen = [992]
+context_rule = "Речь о столовой заброшенного завода-тюрьмы (гл. 992, 994), а не об уличном ресторанном ряде."
+chapters_seen = [992, 994]
 severity = "error"
 
 [[traps]]
@@ -606,4 +606,214 @@ ru_canonical = "старожил раннего канала Ким Докчи, 
 ru_forbidden_pattern = "\\bдаровавш[а-яё]+\\s+ким\\s+докч[еи]\\s+прозвище\\s+«узник\\s+золотого\\s+обруча»\\b"
 context_rule = "В гл. 988 KR→EN MTL переставил субъект и объект: «Узник Золотого Обруча» — собственное прозвище Сунь Укуна, а не Ким Докчи."
 chapters_seen = [988]
+severity = "error"
+
+[[traps]]
+id = "new_murim_earth_district"
+en_pattern = "\\bNew\\s+Murim\\s+Earth\\b"
+kr_origin = "신무림지구 (지구 地區 «район» vs 地球 «Земля»)"
+ru_canonical = "Новый Район Мурима"
+ru_forbidden_pattern = "\\bземл[а-яё]+\\s+нового\\s+мурима\\b"
+context_rule = "Корейский омоним 지구: речь о «Новом Районе Мурима» (New Murim District), а не о «Земле Нового Мурима» (гл. 995, 1040)."
+chapters_seen = [995, 1040]
+severity = "error"
+
+[[traps]]
+id = "kkumteul_writhing_vs_dreaming"
+en_pattern = "\\bis\\s+dream■ng\\b|/오■된\\s+■대\\s+설■가\\s+꿈■거■고\\s+있습■다\\."
+kr_origin = "오래된 거대 설화가 꿈틀거리고 있습니다 (꿈틀거리다 «шевелиться/приходить в движение» vs 꿈 «сон»)"
+ru_canonical = "Дре■няя Ги■антская Ис■ория шев■ли■ся / пр■ходит в дв■же■ие (без корейского хвоста)"
+ru_forbidden_pattern = "ви■ит\\s+с■ы|[가-힣]"
+context_rule = "В гл. 997 цензура «■» в глаголе 꿈틀거리다 заставила EN MTL перевести слово как dreaming («видит сны») и оставила сырой корейский дубль в строке."
+chapters_seen = [997]
+severity = "error"
+
+[[traps]]
+id = "snowfield_slope_landscape_vs_character"
+en_pattern = "\\b(?:over\\s+the\\s+snowy\\s+slope|gazing\\s+at\\s+the\\s+snowy\\s+landscape)\\b"
+kr_origin = "설원 (Снежное Поле — прозвище двойника vs буквальный «заснеженный склон / снежный пейзаж»)"
+ru_canonical = "Снежное Поле (поверх плеча Снежного Поля / взглянув на Снежное Поле)"
+ru_forbidden_pattern = "\\bзаснеженн[а-яё]+\\s+(?:склон[а-яё]*|округ[а-яё]*)\\b"
+context_rule = "Прозвище двойника Ким Докчи (설원) в EN MTL и русском переводе ошибочно буквализировано как «заснеженный склон» / «заснеженная округа» (гл. 1002, 1005)."
+chapters_seen = [1002, 1005]
+severity = "error"
+
+[[traps]]
+id = "jeoninhwa_electrification_translit"
+en_pattern = "\\[Jeon\\s?[Ii]nhwa\\]"
+kr_origin = "전인화 (電人化 — навык [Электрификация])"
+ru_canonical = "[Электрификация]"
+ru_forbidden_pattern = "\\[чон\\s+инхва\\]"
+context_rule = "KR→EN MTL оставил транслит навыка [Электрификация] как [Jeoninhwa]/[Jeon Inhwa] (гл. 1008, 1009)."
+chapters_seen = [1008, 1009]
+severity = "error"
+
+[[traps]]
+id = "golden_headband_claw_sash_drift"
+en_pattern = "\\bGolden\\s+(?:Claw|Sash)\\b"
+kr_origin = "긴고아 (緊箍兒 «Золотой Обруч» Сунь Укуна — искажённый EN MTL как Golden Sash / Golden Claw)"
+ru_canonical = "Золотой Обруч"
+ru_forbidden_pattern = "\\bзолот[а-яё]+\\s+(?:пояс[а-яё]*|ког[оа]т[а-яё]*)\\b"
+context_rule = "В гл. 1006 и 1008 Золотой Обруч (긴고아) ошибочно переведён как «Золотой Пояс» / «Золотой Коготь»."
+chapters_seen = [1006, 1008]
+severity = "error"
+
+[[traps]]
+id = "sacred_flames_vs_constellations"
+en_pattern = "\\bsacred\\s+flames\\s+trying\\s+to\\s+escape\\b"
+kr_origin = "성좌 (星座 «Созвездия») vs 성화 (聖火 «священные огни»)"
+ru_canonical = "Созвездия, пытающиеся вырваться из этого мира"
+ru_forbidden_pattern = "\\bсвященн[а-яё]+\\s+огн[а-яё]+\\b"
+context_rule = "Омоним 성좌/성화 в гл. 1010: речь о бегущих Созвездиях, а не о «священных огнях»."
+chapters_seen = [1010]
+severity = "error"
+
+[[traps]]
+id = "shennong_emperor_ku_mr_son"
+en_pattern = "\\b(?:Emperor\\s+Ku,\\s+the\\s+'Fire\\s+of\\s+the\\s+South'|Mr\\.\\s+Son\\.)"
+kr_origin = "염제 신농 / 신농씨 (Император Пламени Шэньнун, «Огонь Юга» — EN MTL спутал 염제 с 제곡 Emperor Ku, а 신농씨 с 손씨 Mr. Son)"
+ru_canonical = "Шэньнун, «Огонь Юга» / Шэньнун."
+ru_forbidden_pattern = "\\bимператор[а-яё]*\\s+ку,\\s+«огонь\\s+юга»|\\bсунь-сси\\b"
+context_rule = "В гл. 1010 Шэньнун (炎帝神農) искажён EN MTL в «Emperor Ku» и «Mr. Son»."
+chapters_seen = [1010]
+severity = "error"
+
+[[traps]]
+id = "end_of_the_war_just_before"
+en_pattern = "\\b(?:loud\\s+until\\s+the\\s+end\\s+of\\s+the\\s+war|transfer\\s+of\\s+the\\s+previous\\s+war)\\b"
+kr_origin = "방금 전까지 / 방금 전의 일격 (до этого мгновения / только что нанесённый удар — сбой EN MTL)"
+ru_canonical = "ещё мгновение назад / только что нанесённого удара"
+ru_forbidden_pattern = "\\bдо\\s+конца\\s+войны\\b|\\bпереноса\\s+прошлой\\s+войны\\b"
+context_rule = "В гл. 1012, 1020, 1021, 1022 EN MTL систематически подставляет «war» в выражение 방금 전 («мгновение назад»)."
+chapters_seen = [1012, 1020, 1021, 1022]
+severity = "error"
+
+[[traps]]
+id = "snow_stories_seolhwa_dup"
+en_pattern = "\\b(?:fragments\\s+of\\s+snow\\s+stories|snow-covered\\s+story)\\b"
+kr_origin = "설화 (說話 «История» — MTL продублировал первый слог 설 как «снег»)"
+ru_canonical = "осколки Историй / принеся в жертву Истории (не «снежные/заснеженные Истории»)"
+ru_forbidden_pattern = "\\b(?:снежн|заснеженн)[а-яё]+\\s+истори[а-яё]+\\b"
+context_rule = "В гл. 1013 и 1020 слог 설 в 설화 продублировался в EN MTL как «snow stories» / «snow-covered story»."
+chapters_seen = [1013, 1020]
+severity = "error"
+
+[[traps]]
+id = "lifted_49_percent_exposed"
+en_pattern = "49%\\s+of\\s+Kim\\s+Dokja.{0,20}being\\s+lifted"
+kr_origin = "들통나다 (быть разоблачённым/раскрытым) vs 들리다 (подниматься/уноситься)"
+ru_canonical = "раскрылась правда о «49% Ким Докчи»"
+ru_forbidden_pattern = "\\bуносили\\s+«49%\\s+ким\\s+докчи»\\b|\\bподнимали\\s+«49%\\s+ким\\s+докчи»\\b"
+context_rule = "В гл. 1014 EN MTL спутал глагол 들통나다 («раскрыться») с 들리다 («уносить/поднимать») в сцене разоблачения 49% Ким Докчи."
+chapters_seen = [1014]
+severity = "error"
+
+[[traps]]
+id = "sweet_vs_escaped_daranada"
+en_pattern = "^—It\\s+was\\s+probably\\s+sweet\\.$"
+kr_origin = "달아났겠지 (добежали/сбежали) vs 달다 (сладкий)"
+ru_canonical = "Должно быть, сбежали."
+ru_forbidden_pattern = "\\bвероятно,\\s+сладк[а-яё]+\\b|\\bдолжно\\s+быть,\\s+сладк[а-яё]+\\b"
+context_rule = "В гл. 1016 ответ Демонического Короля Спасения о побеге мифических Созвездий: EN MTL перевёл 달아나다 как «sweet»."
+chapters_seen = [1016]
+severity = "error"
+
+[[traps]]
+id = "golden_headband_vs_cage_third_dokja"
+en_pattern = "Demon\\s+King\\s+of\\s+Salvation,\\s+the\\s+Great\\s+King\\s+of\\s+Fear,\\s+the\\s+Prisoner\\s+of\\s+the\\s+Golden\\s+Headband"
+kr_origin = "금색 새장의 죄수 (Третий Ким Докча — «Узник Золотой Клетки») vs 긴고아의 죄수 (Сунь Укун — «Узник Золотого Обруча»)"
+ru_canonical = "Узник Золотой Клетки (в перечне фрагментов Ким Докчи)"
+ru_forbidden_pattern = "Великий\\s+Король\\s+Страха,\\s+Узник\\s+Золотого\\s+Обруча\\s+и\\s+мой\\s+брат"
+context_rule = "В гл. 1016 EN MTL ошибочно подставил прозвище Сунь Укуна вместо модификатора Третьего Ким Докчи («Узник Золотой Клетки»)."
+chapters_seen = [1016]
+severity = "error"
+
+[[traps]]
+id = "gangmashi_demon_banishing_arrows"
+en_pattern = "\\[?Gangmashi\\]?"
+kr_origin = "강마시 (降魔矢 — [Стрелы Изгнания Демонов])"
+ru_canonical = "Стрелы Изгнания Демонов"
+ru_forbidden_pattern = "\\b[гк]анмаси\\b"
+context_rule = "Навык/атака Киллер Кинга в гл. 1018 (в SKILL.md запрещён транслит «Канмаси»/«Ганмаси»)."
+chapters_seen = [1018]
+severity = "error"
+
+[[traps]]
+id = "great_election_acting_president_eden"
+en_pattern = "\\b(?:Great|Grand|Presidential)\\s+Election\\b|\\bActing\\s+President\\s+of\\s+Eden\\b"
+kr_origin = "대행자 (Наместник <Эдема> — EN MTL спутал с 대선 «выборы» или канцелярским «исполняющий обязанности президента»)"
+ru_canonical = "Наместник / Наместник <Эдема>"
+ru_forbidden_pattern = "\\bвелик[а-яё]+\\s+выбор[а-яё]*\\b|\\bисполняющ[а-яё]+\\s+обязанности\\s+президента\\s+эдема\\b"
+context_rule = "Титул Чха Сону как представителя <Эдема> в гл. 1019, 1023."
+chapters_seen = [1019, 1023]
+severity = "error"
+
+[[traps]]
+id = "heartless_mujeong_mother"
+en_pattern = "\\bheartless\\s+mother\\s+and\\s+daughter\\b"
+kr_origin = "무정 모녀 (Муджон и её дочь — EN MTL перевёл имя Муджон как прилагательное «бессердечные»)"
+ru_canonical = "Муджон и её дочь"
+ru_forbidden_pattern = "\\bбезжалостн[а-яё]+\\s+матер[а-яё]+\\s+и\\s+дочер[а-яё]+\\b"
+context_rule = "В гл. 1019 EN MTL превратил имя Воплощения Муджон в эпитет «heartless/безжалостные»."
+chapters_seen = [1019]
+severity = "error"
+
+[[traps]]
+id = "great_emperor_green_calamity"
+en_pattern = "Great\\s+Emperor\\s+Green"
+kr_origin = "대재앙 (Великое Бедствие — искажено EN MTL как «Great Emperor Green»)"
+ru_canonical = "Великое Бедствие"
+ru_forbidden_pattern = "\\bвелик[а-яё]+\\s+зелён[а-яё]+\\s+император[а-яё]*\\b"
+context_rule = "Реплика Камаила в гл. 1020 о попытке призвать <Компанию Ким Докчи>."
+chapters_seen = [1020]
+severity = "error"
+
+[[traps]]
+id = "resurrected_as_beauties_demons"
+en_pattern = "resurrected\\s+as\\s+beauties"
+kr_origin = "마족/악마 (демоны — EN MTL исказил в «beauties»)"
+ru_canonical = "восстают демонами"
+ru_forbidden_pattern = "\\bвоскресают\\s+красавиц[а-яё]*\\b|\\bвосстают\\s+красавиц[а-яё]*\\b"
+context_rule = "В гл. 1020 павшие воскрешаются Гамигином как демоны, не «красавицы» (в RU уже корректно)."
+chapters_seen = [1020]
+severity = "error"
+
+[[traps]]
+id = "dan_conjunction_but"
+en_pattern = "^\"Dan\\.\"$|^\"Dan,\"$"
+kr_origin = "단 (но / однако — непереведённый транслит союза в EN MTL)"
+ru_canonical = "Но…"
+ru_forbidden_pattern = "[\"«—\\s]Дан[\\.\"»]"
+context_rule = "В гл. 1024 реплика Снежного Ким Докчи «단.» («Но…») осталась в EN MTL транслитом «Dan.» (в RU уже корректно)."
+chapters_seen = [1024]
+severity = "error"
+
+[[traps]]
+id = "guardian_great_horned_leg_heimdall"
+en_pattern = "\\bGuardian\\s+of\\s+the\\s+Great\\s+Horned\\s+Legs?\\b"
+kr_origin = "큰 뿔 다리의 수호자 (다리 = «мост» Биврёст, EN MTL спутал с «нога»)"
+ru_canonical = "Страж Великого Рогатого Моста"
+ru_forbidden_pattern = "\\bхранител[а-яё]*\\s+великого\\s+рога\\b(?!того\\s+моста)"
+context_rule = "Модификатор Хеймдалля в гл. 1025–1026; канон глоссария — «Страж Великого Рогатого Моста»."
+chapters_seen = [1025, 1026]
+severity = "error"
+
+[[traps]]
+id = "insightor_inspector_kim_nakmun"
+en_pattern = "\\bKim\\s+Nakmun,\\s+the\\s+Insightor\\b"
+kr_origin = "감찰관 김낙문 (Инспектор Ким Накмун — искажён EN MTL в «Insightor»)"
+ru_canonical = "Инспектор Ким Накмун"
+ru_forbidden_pattern = "\\bпровидец\\s+ким\\s+накмун\\b"
+context_rule = "В гл. 1026 (преемственность с гл. 643) Ким Накмун — инспектор, не «Провидец»."
+chapters_seen = [1026]
+severity = "error"
+
+[[traps]]
+id = "hofud_gjallarhorn_1026"
+en_pattern = "\\b(?:Lar\\s+Horn|Hophus|Hopes\\s+split|Hopus)\\b"
+kr_origin = "걀라르호른 (Гьяллархорн) / 호푸드 (Хофуд — меч Хеймдалля)"
+ru_canonical = "Гьяллархорн / Хофуд"
+ru_forbidden_pattern = "\\bлар\\s+хорн\\b|\\bхофус[а-яё]*\\b|\\bхопус[а-яё]*\\b"
+context_rule = "В гл. 1026 EN MTL исказил рог и меч Хеймдалля (в RU уже корректно восстановлены)."
+chapters_seen = [1026]
 severity = "error"
