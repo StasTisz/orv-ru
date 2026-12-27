@@ -57,7 +57,10 @@ def test_project_glossary_integrity_and_invariants() -> None:
         == "Король Без Убийств"
     )
     assert by_source["Mass Production Maker"].target == "Массовый Производитель"
+    assert by_source["Mass-Production Maker"].target == "Массовый Производитель"
     assert "Создатель Массового Производства" in by_source["Mass Production Maker"].forbidden
+    assert by_source["Fighting Action Mode"].target == "Режим боевого экшена"
+    assert by_source["Red Spider Lilies of Death"].target == "Ликорис Смерти"
     assert by_source["Asuka Ren"].target == "Асука Рен"
     assert "Асука Рэн" in by_source["Asuka Ren"].forbidden
     assert "Асука Рэн" not in by_source["Asuka Ren"].aliases
@@ -106,3 +109,34 @@ def test_phase0_memory_artifacts_valid_and_compact() -> None:
     assert "ep_00" in ledger_text and "ep_67" in ledger_text
     assert "Оковы Истины" in ledger_text and "Оковы Эмоций" in ledger_text and "Оковы Жизни" in ledger_text
     assert "Массовый Производитель" in ledger_text
+
+    # Gender & declension parity with `orv_glossary.toml` (commits 9a63b74, 5b1c9b8, and Phase 0 audit)
+    assert not re.search(r"Иофиил[^|\n]*не\s+склоняется", ledger_text)
+    assert "Иофиила" in ledger_text and "Иофиилу" in ledger_text
+    assert "Киллер Кинга" in ledger_text and "Киллера Кинга" in ledger_text
+    assert re.search(r"Чан Хаён[^\n|]*не\s+склоняется", ledger_text)
+    assert re.search(r"Вэйлун Ван[^\n|]*склоняется", ledger_text)
+    assert re.search(r"Пичхонхори[^\n|]*не\s+склоняется", ledger_text)
+    assert "Святой Меча Пхачхон" not in ledger_text
+
+    # Glossary internal notes must not contradict Jophiel 2nd-declension rule
+    glossary = GlossaryLoader.load(GLOSSARY_PATH)
+    for entry in glossary.entries:
+        assert not re.search(r"Иофиил(?![ауео])", entry.notes), (
+            f"Stale undeclined 'Иофиил' in glossary notes for {entry.source!r}: {entry.notes!r}"
+        )
+
+    # Check SKILL.md parity when present in workspace (may be absent in standalone CI checkouts)
+    for candidate in (
+        PROJECT_ROOT / ".agents" / "skills" / "orv-translate" / "SKILL.md",
+        PROJECT_ROOT.parent / ".agents" / "skills" / "orv-translate" / "SKILL.md",
+    ):
+        if candidate.is_file():
+            skill_text = candidate.read_text(encoding="utf-8")
+            assert not re.search(r"Иофиил[^);\n]*не\s+склоняется", skill_text)
+            assert "Иофиила" in skill_text and "Иофиилу" in skill_text
+            assert "Киллер Кинга" in skill_text and "Киллера Кинга" in skill_text
+            assert re.search(r"Чан Хаён[^\n]*не\s+склоняется", skill_text)
+            assert "Гавриил" in skill_text
+            assert "Ю Миа" in skill_text and "Хан Мёнго" in skill_text
+            break

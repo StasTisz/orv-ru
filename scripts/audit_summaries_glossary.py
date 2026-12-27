@@ -33,7 +33,27 @@ from orv_ru.translation.glossary_checker import (
     _stem_prefix,
 )
 
-_TOKEN_RE = re.compile(r"[а-яёa-z0-9]+", re.IGNORECASE)
+_TOKEN_RE = re.compile(r"\d+-[а-яё]+|[а-яёa-z0-9]+", re.IGNORECASE)
+_ORDINAL_TOKEN_RE = re.compile(r"^(\d+)-[а-яё]+$", re.IGNORECASE)
+_IRREGULAR_INFLECTION_GROUPS: tuple[frozenset[str], ...] = (
+    frozenset({"три", "трех", "трем", "тремя"}),
+    frozenset({"тот", "того", "тому", "тем", "том", "та", "той", "ту", "то", "те", "тех", "теми"}),
+    frozenset({"очи", "очей", "очам", "очами", "очах"}),
+    frozenset(
+        {
+            "поросенок",
+            "поросенка",
+            "поросенку",
+            "поросенком",
+            "поросенке",
+            "поросята",
+            "поросят",
+            "поросятам",
+            "поросятами",
+            "поросятах",
+        }
+    ),
+)
 
 # Short given-name / accepted short aliases that should NOT trigger NON_CANONICAL_VARIANT
 _ALLOWED_SHORT_ALIASES = frozenset(
@@ -182,6 +202,12 @@ def _build_whole_phrase_re(phrase: str) -> re.Pattern[str]:
 def _tok_match(at: str, tt: str) -> bool:
     if at == tt:
         return True
+    ma = _ORDINAL_TOKEN_RE.match(at)
+    mt = _ORDINAL_TOKEN_RE.match(tt)
+    if ma and mt and ma.group(1) == mt.group(1):
+        return True
+    if any(at in grp and tt in grp for grp in _IRREGULAR_INFLECTION_GROUPS):
+        return True
     pa = _stem_prefix(at)
     pt = _stem_prefix(tt)
     if pa == pt:
@@ -250,7 +276,10 @@ def _build_non_canonical_aliases(glossary: Glossary) -> list[tuple[str, Glossary
             norm = _normalize_ru(clean)
             if not norm or len(norm) < 3:
                 continue
-            if norm in _ALLOWED_SHORT_ALIASES:
+            if norm in _ALLOWED_SHORT_ALIASES or any(
+                _is_plain_inflection(alias, allowed, require_same_length=True)
+                for allowed in _ALLOWED_SHORT_ALIASES
+            ):
                 continue
             if norm in all_targets_norm:
                 continue

@@ -49,7 +49,6 @@ from orv_ru.translation.glossary import Glossary
 from orv_ru.translation.glossary_checker import (
     GlossaryChecker,
     _normalize_ru,
-    matches_forbidden_term,
     matches_russian_term,
 )
 
@@ -80,6 +79,41 @@ _IMG_HAS_LATIN_WORD_RE = re.compile(r"[A-Za-z]{3,}")
 _IMG_HAS_CYRILLIC_RE = re.compile(r"[А-Яа-яЁё]")
 _SENTENCE_SPLIT_RE = re.compile(r"(?<!\.\.)[.!?…]+(?:\s+|$)")
 _KOR_DA_NAME_RE = re.compile(r"\b[A-Z][a-z]{5,}da!")
+_EN_ONE_EYED_MAITREYA_RE = re.compile(r"\bOne-?Eyed\s+Maitreya\b", re.IGNORECASE)
+_FORBIDDEN_ISSUE_RE = re.compile(
+    r"Forbidden translation '([^']+)' used for '([^']+)' \(expected '([^']+)'\)\."
+)
+
+# Only structural anchor block kinds invalidate a same-length 1:1 alignment.
+# Benign inline prose variations (e.g. `paragraph` <-> `quote`, `constellation` <-> `outer_god`)
+# do not represent shifted blocks and must not disable block-level compression/star checks.
+_STRUCTURAL_ANCHOR_KINDS = frozenset(
+    {
+        BlockKind.BLANK_LINE,
+        BlockKind.DIVIDER,
+        BlockKind.COVER,
+        BlockKind.SYSTEM_WINDOW,
+        BlockKind.GENERIC_BOX,
+        BlockKind.NOTICE,
+    }
+)
+
+_STRONG_RU_ONLY_TRAPS = frozenset(
+    {
+        "min_jiwoon_split",
+        "immortal_king_no_killing",
+        "record_repairer_calque",
+        "ilgeomtalhon_cheongada",
+        "yongcheondo_murim",
+        "tsutsutsu_sparks",
+        "mass_production_maker_drift",
+        "asuka_ren_spelling",
+        "battle_action_mode_drift",
+        "white_blue_energy_drift",
+        "turtle_dragon_drift",
+        "spider_lilies_of_death_drift",
+    }
+)
 
 _WATERY_CLICHE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
@@ -413,7 +447,7 @@ def audit_single_chapter(
     )
     if aligned is not None and any(
         src_b.kind != dst_b.kind
-        and {src_b.kind, dst_b.kind} != {BlockKind.SYSTEM_MESSAGE, BlockKind.CONSTELLATION}
+        and (src_b.kind in _STRUCTURAL_ANCHOR_KINDS or dst_b.kind in _STRUCTURAL_ANCHOR_KINDS)
         for _, src_b, _, dst_b in aligned
     ):
         aligned = None
@@ -550,48 +584,89 @@ def audit_single_chapter(
     for trap in traps:
         if trap.id in ("regression_vitok_drift", "constellation_lowercase_stars"):
             continue
-        if trap.ru_forbidden_re is not None:
-            ru_matches = list(trap.ru_forbidden_re.finditer(dst_full))
-            if not ru_matches:
-                continue
-            # If an EN pattern is provided, require either EN hit OR strong RU-only trap
-            if (
+        if trap.ru_forbidden_re is None:
+            continue
+
+        # Special block-scoped guard for Odin (`One-Eyed Father/Matreya`) vs Gung Ye (`One-Eyed Maitreya`)
+        if trap.id == "one_eyed_odin_vs_gungye":
+            snippet_hit = ""
+            hit_count = 0
+            if aligned is not None:
+                for _, src_b, _, dst_b in aligned:
+                    if not src_b.is_translatable or isinstance(src_b, NoticeBlock):
+                        continue
+                    en_txt = src_b.plain_text()
+                    ru_txt = dst_b.plain_text()
+                    if (
+                        trap.en_re is not None
+                        and trap.en_re.search(en_txt)
+                        and not _EN_ONE_EYED_MAITREYA_RE.search(en_txt)
+                    ):
+                        ms = list(trap.ru_forbidden_re.finditer(ru_txt))
+                        if ms:
+                            hit_count += len(ms)
+                            if not snippet_hit:
+                                snippet_hit = _clean_snippet(ru_txt)
+            elif (
                 trap.en_re is not None
-                and not trap.en_re.search(src_full)
-                and trap.id not in (
-                    "min_jiwoon_split",
-                    "immortal_king_no_killing",
-                    "record_repairer_calque",
-                    "ilgeomtalhon_cheongada",
-                    "yongcheondo_murim",
-                    "tsutsutsu_sparks",
-                    "mass_production_maker_drift",
-                    "asuka_ren_spelling",
-                    "battle_action_mode_drift",
-                    "white_blue_energy_drift",
-                    "turtle_dragon_drift",
-                )
+                and trap.en_re.search(src_full)
+                and not _EN_ONE_EYED_MAITREYA_RE.search(src_full)
             ):
-                continue
-            sev = "error" if trap.severity == "error" else "warning"
-            if sev == "error":
-                mtl_errors += 1
-            else:
-                mtl_warnings += 1
-            first_m = ru_matches[0]
-            lo = max(0, first_m.start() - 30)
-            hi = min(len(dst_full), first_m.end() + 30)
-            findings.append(
-                Finding(
-                    severity=sev,
-                    code=f"MTL_TRAP:{trap.id}",
-                    message=(
-                        f"MTL-ловушка «{trap.id}» ({len(ru_matches)}x): {trap.kr_origin} -> "
-                        f"канон «{trap.ru_canonical}»."
-                    ),
-                    snippet=_clean_snippet(dst_full[lo:hi]),
+                ms = list(trap.ru_forbidden_re.finditer(dst_full))
+                if ms:
+                    hit_count = len(ms)
+                    first_m = ms[0]
+                    snippet_hit = _clean_snippet(
+                        dst_full[max(0, first_m.start() - 30) : min(len(dst_full), first_m.end() + 30)]
+                    )
+            if hit_count > 0:
+                sev = "error" if trap.severity == "error" else "warning"
+                if sev == "error":
+                    mtl_errors += 1
+                else:
+                    mtl_warnings += 1
+                findings.append(
+                    Finding(
+                        severity=sev,
+                        code=f"MTL_TRAP:{trap.id}",
+                        message=(
+                            f"MTL-ловушка «{trap.id}» ({hit_count}x): {trap.kr_origin} -> "
+                            f"канон «{trap.ru_canonical}»."
+                        ),
+                        snippet=snippet_hit,
+                    )
                 )
+            continue
+
+        ru_matches = list(trap.ru_forbidden_re.finditer(dst_full))
+        if not ru_matches:
+            continue
+        # If an EN pattern is provided, require either EN hit OR strong RU-only trap
+        if (
+            trap.en_re is not None
+            and not trap.en_re.search(src_full)
+            and trap.id not in _STRONG_RU_ONLY_TRAPS
+        ):
+            continue
+        sev = "error" if trap.severity == "error" else "warning"
+        if sev == "error":
+            mtl_errors += 1
+        else:
+            mtl_warnings += 1
+        first_m = ru_matches[0]
+        lo = max(0, first_m.start() - 30)
+        hi = min(len(dst_full), first_m.end() + 30)
+        findings.append(
+            Finding(
+                severity=sev,
+                code=f"MTL_TRAP:{trap.id}",
+                message=(
+                    f"MTL-ловушка «{trap.id}» ({len(ru_matches)}x): {trap.kr_origin} -> "
+                    f"канон «{trap.ru_canonical}»."
+                ),
+                snippet=_clean_snippet(dst_full[lo:hi]),
             )
+        )
 
     # Glued Korean `-da!` detector in EN (e.g. "Ilgeomtalhon Cheongada!")
     da_hits = sorted(set(_KOR_DA_NAME_RE.findall(src_full)))
@@ -722,6 +797,7 @@ def audit_single_chapter(
             glossary=glossary,
             block_index=None,
         )
+        sum_forb_by_target: dict[str, tuple[str, str, str]] = {}
         for iss in sum_forb_issues:
             summary_errors += 1
             findings.append(
@@ -731,42 +807,91 @@ def audit_single_chapter(
                     message=iss.message,
                 )
             )
+            m_iss = _FORBIDDEN_ISSUE_RE.match(iss.message)
+            if m_iss:
+                bad_s, src_s, exp_s = m_iss.groups()
+                sum_forb_by_target.setdefault(_normalize_ru(exp_s), (bad_s, src_s, exp_s))
 
-        # Chapter <-> Summary parity check: detect when chapter uses a forbidden variant
-        # while summary uses canonical (or vice versa) for any glossary term present in EN.
-        matched_entries = glossary.find_in_text(src_full)
-        seen_parity_targets: set[str] = set()
-        for entry in matched_entries:
-            if not entry.forbidden:
+        # Also scan summary for strong RU-only MTL traps not caught via EN lookup
+        for trap in traps:
+            if (
+                trap.id not in _STRONG_RU_ONLY_TRAPS
+                or trap.id == "tsutsutsu_sparks"
+                or trap.ru_forbidden_re is None
+            ):
                 continue
-            tgt_key = _normalize_ru(entry.target)
-            if tgt_key in seen_parity_targets:
+            if _normalize_ru(trap.ru_canonical) in sum_forb_by_target:
                 continue
-            accepted = (entry.target, *entry.aliases)
-            ch_has_canon = any(matches_russian_term(a, dst_full) for a in accepted)
-            sum_has_canon = any(matches_russian_term(a, cleaned_sum) for a in accepted)
-            ch_bad = next(
-                (b for b in entry.forbidden if matches_forbidden_term(b, dst_full, canonical_target=entry.target)),
-                None,
-            )
-            sum_bad = next(
-                (b for b in entry.forbidden if matches_forbidden_term(b, cleaned_sum, canonical_target=entry.target)),
-                None,
-            )
-            if (ch_bad and sum_has_canon and not sum_bad) or (sum_bad and ch_has_canon and not ch_bad):
-                seen_parity_targets.add(tgt_key)
-                parity_mismatches += 1
+            m_sum = trap.ru_forbidden_re.search(cleaned_sum)
+            if m_sum:
+                summary_errors += 1
                 findings.append(
                     Finding(
                         severity="error",
-                        code="CHAPTER_SUMMARY_TERM_MISMATCH",
+                        code=f"SUMMARY_MTL_TRAP:{trap.id}",
                         message=(
-                            f"Рассинхрон глава↔пересказ для '{entry.source}' (канон «{entry.target}»): "
-                            f"глава={'ЗАПР:' + ch_bad if ch_bad else 'канон'}, "
-                            f"пересказ={'ЗАПР:' + sum_bad if sum_bad else 'канон'}."
+                            f"MTL-ловушка в пересказе «{trap.id}»: «{m_sum.group(0)}» -> "
+                            f"канон «{trap.ru_canonical}»."
+                        ),
+                        snippet=_clean_snippet(
+                            cleaned_sum[max(0, m_sum.start() - 25) : m_sum.end() + 25]
                         ),
                     )
                 )
+
+        # Chapter <-> Summary parity check using block-scoped, distinct_from-aware GlossaryChecker errors
+        ch_forb_by_target: dict[str, tuple[str, str, str]] = {}
+        for iss in gl_rep.errors:
+            if iss.code != "FORBIDDEN_TERM_USED":
+                continue
+            m_iss = _FORBIDDEN_ISSUE_RE.match(iss.message)
+            if m_iss:
+                bad_c, src_c, exp_c = m_iss.groups()
+                ch_forb_by_target.setdefault(_normalize_ru(exp_c), (bad_c, src_c, exp_c))
+
+        if ch_forb_by_target or sum_forb_by_target:
+            accepted_by_target: dict[str, set[str]] = {}
+            for entry in glossary.entries:
+                t_key = _normalize_ru(entry.target)
+                if t_key in ch_forb_by_target or t_key in sum_forb_by_target:
+                    bucket = accepted_by_target.setdefault(t_key, set())
+                    bucket.add(entry.target)
+                    bucket.update(entry.aliases)
+
+            for t_key in sorted(set(ch_forb_by_target) | set(sum_forb_by_target)):
+                ch_bad_info = ch_forb_by_target.get(t_key)
+                sum_bad_info = sum_forb_by_target.get(t_key)
+                if bool(ch_bad_info) == bool(sum_bad_info):
+                    continue
+                accepted_forms = accepted_by_target.get(t_key, set())
+                if ch_bad_info is not None:
+                    bad_c, src_c, exp_c = ch_bad_info
+                    if any(matches_russian_term(a, cleaned_sum) for a in accepted_forms):
+                        parity_mismatches += 1
+                        findings.append(
+                            Finding(
+                                severity="error",
+                                code="CHAPTER_SUMMARY_TERM_MISMATCH",
+                                message=(
+                                    f"Рассинхрон глава↔пересказ для '{src_c}' (канон «{exp_c}»): "
+                                    f"глава=ЗАПР:{bad_c}, пересказ=канон."
+                                ),
+                            )
+                        )
+                elif sum_bad_info is not None:
+                    bad_s, src_s, exp_s = sum_bad_info
+                    if any(matches_russian_term(a, dst_full) for a in accepted_forms):
+                        parity_mismatches += 1
+                        findings.append(
+                            Finding(
+                                severity="error",
+                                code="CHAPTER_SUMMARY_TERM_MISMATCH",
+                                message=(
+                                    f"Рассинхрон глава↔пересказ для '{src_s}' (канон «{exp_s}»): "
+                                    f"глава=канон, пересказ=ЗАПР:{bad_s}."
+                                ),
+                            )
+                        )
 
     # 7. Decision 3A work-mode classification
     needs_retranslate = (
@@ -894,18 +1019,13 @@ def render_markdown_report(
         f"- **Ошибки / предупреждения MTL-ловушек:** `{sum(r.mtl_errors for r in results)}` / `{sum(r.mtl_warnings for r in results)}`",
         f"- **Рассинхрон глава↔пересказ:** `{sum(r.parity_mismatches for r in results)}`",
         f"- **Кандидаты-фантомы в `orv_glossary.toml`:** `{len(phantoms)}`",
-        "",
-        "## Сводка по волнам корпуса",
-        "",
-        "| Диапазон | Глав | Ср. RU/EN | <0.78 / <0.72 | Сбой блоков | Глосс. err/warn | MTL err/warn | Виток гл/пер | `Const→звёзд` | Ср. пересказ (симв/предл) | Рассинхрон | Переперевод (3А) |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
-
+    wave_rows: list[str] = []
     for label, s, e in WAVES:
         agg = _aggregate_range(results, s, e)
         if agg["chapters"] == 0:
             continue
-        lines.append(
+        wave_rows.append(
             f"| `{label}` | {agg['chapters']} | {agg['avg_ru_en_ratio']:.3f} | "
             f"{agg['below_078']} / {agg['below_072']} | {agg['alignment_failures']} | "
             f"{agg['glossary_errors']} / {agg['glossary_warnings']} | "
@@ -915,6 +1035,15 @@ def render_markdown_report(
             f"{agg['avg_summary_chars']:.0f} / {agg['avg_summary_sentences']:.1f} | "
             f"{agg['parity_mismatches']} | {agg['recommended_retranslate']} |"
         )
+    if wave_rows:
+        lines.extend([
+            "",
+            "## Сводка по волнам корпуса",
+            "",
+            "| Диапазон | Глав | Ср. RU/EN | <0.78 / <0.72 | Сбой блоков | Глосс. err/warn | MTL err/warn | Виток гл/пер | `Const→звёзд` | Ср. пересказ (симв/предл) | Рассинхрон | Переперевод (3А) |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+            *wave_rows,
+        ])
 
     lines.extend([
         "",

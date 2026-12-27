@@ -103,15 +103,52 @@ def test_audit_summaries_glossary_skips_inflected_other_canonical_targets() -> N
                 category="constellations",
                 aliases=("Одноглазого Отца",),
             ),
+            GlossaryEntry(
+                source="73rd Demon Realm",
+                target="73-й Мир Демонов",
+                category="locations",
+                aliases=("73-го Мира Демонов",),
+            ),
+            GlossaryEntry(
+                source="Sage's Eye",
+                target="Очи Мудреца",
+                category="skills",
+                aliases=("Очами Мудреца", "Очей Мудреца"),
+            ),
+            GlossaryEntry(
+                source="The Three Little Pigs",
+                target="Три поросёнка",
+                category="terms",
+                aliases=("Трёх поросят", "тремя поросятами"),
+            ),
+            GlossaryEntry(
+                source="The One Who Brought Ten Lambs",
+                target="Тот, Кто Принёс Десять Ягнят",
+                category="constellations",
+                aliases=("Того, Кто Принёс Десять Ягнят",),
+            ),
+            GlossaryEntry(
+                source="Death Sword",
+                target="Меч Демонического Обезглавливания Четырёх Инь",
+                category="items",
+                aliases=("Меч Смерти", "Мечом Смерти"),
+            ),
         )
     )
     non_canon = mod._build_non_canonical_aliases(glossary)
     flagged_aliases = {alias for alias, _, _ in non_canon}
 
-    # Inflections of another entry's canonical target or fleeting-vowel inflections must NOT be flagged
+    # Inflections of canonical targets, irregular stems, ordinals, and allowed short aliases must NOT be flagged
     assert "Святой, Рассекающей Небеса Мечом" not in flagged_aliases
     assert "Святую, Рассекающую Небеса Мечом" not in flagged_aliases
     assert "Одноглазого Отца" not in flagged_aliases
+    assert "73-го Мира Демонов" not in flagged_aliases
+    assert "Очами Мудреца" not in flagged_aliases
+    assert "Очей Мудреца" not in flagged_aliases
+    assert "Трёх поросят" not in flagged_aliases
+    assert "тремя поросятами" not in flagged_aliases
+    assert "Того, Кто Принёс Десять Ягнят" not in flagged_aliases
+    assert "Мечом Смерти" not in flagged_aliases
     # Genuine non-canonical alias must still be flagged
     assert "Неканоничная Форма" in flagged_aliases
 
@@ -244,7 +281,7 @@ def test_audit_mtl_and_compression_detects_all_phase0_anomalies(tmp_path: Path) 
     assert any(f.code == "BLOCK_ALIGNMENT_FAILED" for f in res_unaligned.findings)
     assert res_unaligned.leftover_notices == 1
 
-    # Edge case: adjective "Звёздного Потока" must NOT trigger CONSTELLATION_LOWERCASE_STARS
+    # Edge case: adjective "Звёздного Потока" WITHOUT "Созвездие" must NOT trigger CONSTELLATION_LOWERCASE_STARS
     src_adj = Chapter(
         number=999,
         title="999 Edge",
@@ -253,7 +290,7 @@ def test_audit_mtl_and_compression_detects_all_phase0_anomalies(tmp_path: Path) 
     dst_adj = Chapter(
         number=999,
         title="999 Граничный случай",
-        blocks=(ParagraphBlock("Созвездие взирало вниз на Звёздный Поток."),),
+        blocks=(ParagraphBlock("Он взирал вниз на Звёздный Поток."),),
     )
     res_adj = mod.audit_single_chapter(
         chapter_num=999,
@@ -267,3 +304,124 @@ def test_audit_mtl_and_compression_detects_all_phase0_anomalies(tmp_path: Path) 
     )
     assert res_adj.constellation_star_downgrades == 0
     assert any(f.code == "SUMMARY_MISSING" for f in res_adj.findings)
+
+
+def test_audit_mtl_and_compression_regression_guards() -> None:
+    from orv_ru.domain.blocks import BlankLineBlock, ConstellationBlock, ParagraphBlock, QuoteBlock
+    from orv_ru.domain.chapter import Chapter
+    from orv_ru.domain.story import GlossaryEntry
+    from orv_ru.qa.rules import QualityAuditor
+    from orv_ru.translation.glossary import Glossary
+    from orv_ru.translation.glossary_checker import GlossaryChecker
+
+    mod = _load_script("audit_mtl_and_compression.py")
+    traps = mod.load_mtl_traps(PROJECT_ROOT / "glossary" / "mtl_traps.toml")
+
+    glossary = Glossary(
+        entries=(
+            GlossaryEntry(
+                source="Secretive Plotter",
+                target="Скрытный Интриган",
+                category="constellations",
+                forbidden=("Коварный Интриган",),
+                distinct_from=("Sneaky Schemer",),
+            ),
+            GlossaryEntry(
+                source="Sneaky Schemer",
+                target="Коварный Интриган",
+                category="constellations",
+                forbidden=("Скрытный Интриган",),
+                distinct_from=("Secretive Plotter",),
+            ),
+            GlossaryEntry(
+                source="Probability",
+                target="Вероятность",
+                category="terms",
+                forbidden=("Правдоподобие",),
+            ),
+            GlossaryEntry(
+                source="One-Eyed Father",
+                target="Одноглазый Отец",
+                category="constellations",
+                forbidden=("Одноглазый Майтрея",),
+                distinct_from=("One-eyed Maitreya",),
+            ),
+            GlossaryEntry(
+                source="One-eyed Maitreya",
+                target="Одноглазый Майтрея",
+                category="constellations",
+                distinct_from=("One-Eyed Father",),
+            ),
+        )
+    )
+
+    # 1. Benign inline prose kind variations (paragraph<->quote, constellation<->paragraph)
+    #    must KEEP alignment_ok=True and NOT trigger BLOCK_ALIGNMENT_FAILED.
+    # 2. distinct_from siblings (Secretive Plotter + Sneaky Schemer) & Odin + Gung Ye in distinct blocks
+    #    must NOT false-positive on CHAPTER_SUMMARY_TERM_MISMATCH or MTL_TRAP:one_eyed_odin_vs_gungye.
+    # 3. Unrelated block with "правдоподобна" must NOT false-positive on Probability parity.
+    src = Chapter(
+        number=879,
+        title="879 Regression Guard",
+        blocks=(
+            ConstellationBlock("[Avatar.]"),
+            ParagraphBlock("Secretive Plotter watched Sneaky Schemer use Probability."),
+            ParagraphBlock("This story seems plausible to everyone watching."),
+            ParagraphBlock("One-Eyed Father spoke from Asgard."),
+            ParagraphBlock("One-Eyed Maitreya nodded silently."),
+        ),
+    )
+    dst = Chapter(
+        number=879,
+        title="879 Тест",
+        blocks=(
+            ParagraphBlock("[Аватар.]"),
+            QuoteBlock("「Скрытный Интриган наблюдал, как Коварный Интриган тратит Вероятность.」"),
+            ParagraphBlock("Эта история кажется всем правдоподобной."),
+            ParagraphBlock("Одноглазый Отец заговорил из Асгарда."),
+            ParagraphBlock("Одноглазый Майтрея молча кивнул."),
+        ),
+    )
+    summary_clean = "Коварный Интриган и Скрытный Интриган обсуждают Вероятность. Режим Боевого Действия упоминается отдельно."
+    res = mod.audit_single_chapter(
+        chapter_num=879,
+        source=src,
+        translated=dst,
+        summary_text=summary_clean,
+        glossary=glossary,
+        traps=traps,
+        glossary_checker=GlossaryChecker(),
+        quality_auditor=QualityAuditor(),
+    )
+    codes = {f.code for f in res.findings}
+    assert res.alignment_ok is True
+    assert "BLOCK_ALIGNMENT_FAILED" not in codes
+    assert res.parity_mismatches == 0
+    assert "CHAPTER_SUMMARY_TERM_MISMATCH" not in codes
+    assert "MTL_TRAP:one_eyed_odin_vs_gungye" not in codes
+    # Summary RU-only MTL trap must still be caught even when EN lacked "Battle Action Mode"
+    assert "SUMMARY_MTL_TRAP:battle_action_mode_drift" in codes
+
+    # 4. Structural anchor mismatch (BlankLineBlock vs ParagraphBlock) MUST still fail alignment!
+    src_shift = Chapter(
+        number=880,
+        title="880 Shift",
+        blocks=(ParagraphBlock("One."), BlankLineBlock(), ParagraphBlock("Two.")),
+    )
+    dst_shift = Chapter(
+        number=880,
+        title="880 Сдвиг",
+        blocks=(BlankLineBlock(), ParagraphBlock("Один."), ParagraphBlock("Два.")),
+    )
+    res_shift = mod.audit_single_chapter(
+        chapter_num=880,
+        source=src_shift,
+        translated=dst_shift,
+        summary_text=None,
+        glossary=glossary,
+        traps=traps,
+        glossary_checker=GlossaryChecker(),
+        quality_auditor=QualityAuditor(),
+    )
+    assert res_shift.alignment_ok is False
+    assert any(f.code == "BLOCK_ALIGNMENT_FAILED" for f in res_shift.findings)

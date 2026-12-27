@@ -63,9 +63,9 @@ id = "tsutsutsu_sparks"
 en_pattern = "\\b(?:tsutsutsu|tsu-?tsu|tsk\\s*,?\\s*tsk)\\b"
 kr_origin = "츠츠츠 / 츠츠츳 (треск искр Вероятности)"
 ru_canonical = "треск искр («чжж», «кзз», «потрескивая»)"
-ru_forbidden_pattern = "(?:\\bискр[а-яё]*\\b.{0,45}\\b(?:тц-тц(?:-тц)?|ц-ц-ц)\\b|\\b(?:тц-тц(?:-тц)?|ц-ц-ц)\\b.{0,45}\\bискр[а-яё]*\\b)"
+ru_forbidden_pattern = "(?:\\bискр[а-яё]*\\b.{0,60}\\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,})\\b|\\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,})\\b.{0,60}\\bискр[а-яё]*\\b)"
 context_rule = "В сценах с искрами Вероятности корейское 츠츠츠 — это электрический треск искр, а не раздражённое цоканье языком («тц-тц-тц»)."
-chapters_seen = [610, 661, 784, 860, 861, 865, 880, 1066]
+chapters_seen = [610, 661, 783, 784, 860, 861, 865, 880, 1066]
 severity = "warning"
 
 [[traps]]
@@ -140,12 +140,12 @@ severity = "error"
 
 [[traps]]
 id = "mass_production_maker_drift"
-en_pattern = "\\bMass(?:-Produced|\\s+Production|\\s+Producer)(?:\\s+(?:Maker|Manufacturer))?\\b"
+en_pattern = "\\bMass(?:[-\\s]+Production|-Produced|\\s+Producer)(?:\\s+(?:Maker|Manufacturer))?\\b"
 kr_origin = "대량생산자 (Массовый Производитель)"
 ru_canonical = "Массовый Производитель"
 ru_forbidden_pattern = "\\bсоздател[а-яё]+\\s+массового\\s+производства\\b"
 context_rule = "Каноничный модификатор Созвездия (123 вхождения в корпусе). Синхронизировано в Фазе 0 с SKILL.md."
-chapters_seen = [1049, 1050, 1051, 1052]
+chapters_seen = [970, 1049, 1050, 1051, 1052]
 severity = "error"
 
 [[traps]]
@@ -160,12 +160,12 @@ severity = "error"
 
 [[traps]]
 id = "battle_action_mode_drift"
-en_pattern = "\\bBattle\\s+Action\\s+Mode\\b"
+en_pattern = "\\b(?:Battle|Fighting)\\s+Action\\s+Mode\\b"
 kr_origin = "전투 액션 모드 (Режим боевого экшена)"
 ru_canonical = "Режим боевого экшена"
 ru_forbidden_pattern = "\\bрежим[а-яё]*\\s+боевого\\s+действия\\b"
 context_rule = "Канон глоссария — «Режим боевого экшена», не «Режим Боевого Действия»."
-chapters_seen = [1018]
+chapters_seen = [1018, 1043]
 severity = "error"
 
 [[traps]]
@@ -186,6 +186,16 @@ ru_canonical = "Черепаха-Дракон"
 ru_forbidden_pattern = "\\b(?:черепаш[а-яё]+\\s+дракон[а-яё]*|дракон-черепах[а-яё]*)\\b"
 context_rule = "Строго «Черепаха-Дракон» (не «Черепаший Дракон» и не «Дракон-Черепаха»)."
 chapters_seen = [1066]
+severity = "error"
+
+[[traps]]
+id = "spider_lilies_of_death_drift"
+en_pattern = "\\b(?:Red\\s+)?Spider\\s+Lil(?:y|ies)\\s+of\\s+Death\\b"
+kr_origin = "죽음의 피안화 (Ликорис Смерти)"
+ru_canonical = "Ликорис Смерти"
+ru_forbidden_pattern = "\\bпаучь[а-яё]+\\s+лили[а-яё]+\\s+смерти\\b"
+context_rule = "Каноничный перевод 피안화 (Hianhwa / Red Spider Lily) — «Ликорис Смерти», не буквальные «паучьи лилии смерти»."
+chapters_seen = [1003]
 severity = "error"
 
 [[traps]]

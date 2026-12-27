@@ -386,6 +386,7 @@ def test_qa_phase0_mtl_and_img_caption_rules() -> None:
         blocks=(
             ParagraphBlock("Тц-тц-тц — по его плечу пробежали белые искры Вероятности."),
             ParagraphBlock("Над ареной рассыпались искры: «ц-ц-ц-ц!»"),
+            ParagraphBlock("Тц-тц — по телам У Са и остальных Созвездий заскакали искры."),
             ParagraphBlock("— Тц-тц-тц, — недовольно цокнул языком старик."),
             ParagraphBlock("Он назвал себя Королём Бессмертных."),
             ParagraphBlock("Легенда о Бессмертном Короле пугала всех."),
@@ -403,14 +404,15 @@ def test_qa_phase0_mtl_and_img_caption_rules() -> None:
 
     assert (0, "TSK_SPARKS_MTL", "warning") in codes_by_block
     assert (1, "TSK_SPARKS_MTL", "warning") in codes_by_block
+    assert (2, "TSK_SPARKS_MTL", "warning") in codes_by_block
     # Ordinary tongue-clicking without sparks must NOT trigger TSK_SPARKS_MTL
-    assert not any(i.block_index == 2 and i.code == "TSK_SPARKS_MTL" for i in rep.issues)
-    assert (3, "FORBIDDEN_RU_IMMORTAL_KING_DANSU", "error") in codes_by_block
+    assert not any(i.block_index == 3 and i.code == "TSK_SPARKS_MTL" for i in rep.issues)
     assert (4, "FORBIDDEN_RU_IMMORTAL_KING_DANSU", "error") in codes_by_block
-    assert (5, "FORBIDDEN_RU_RECORD_REPAIRER", "error") in codes_by_block
-    assert (6, "FORBIDDEN_RU_MIN_JIWOON", "error") in codes_by_block
+    assert (5, "FORBIDDEN_RU_IMMORTAL_KING_DANSU", "error") in codes_by_block
+    assert (6, "FORBIDDEN_RU_RECORD_REPAIRER", "error") in codes_by_block
+    assert (7, "FORBIDDEN_RU_MIN_JIWOON", "error") in codes_by_block
     # Canonical forms must pass cleanly
-    assert not any(i.block_index == 7 for i in rep.issues)
-    assert (8, "UNTRANSLATED_IMG_CAPTION", "warning") in codes_by_block
-    assert not any(i.block_index == 9 for i in rep.issues)
-    assert (10, "UNTRANSLATED_IMG_CAPTION", "warning") in codes_by_block
+    assert not any(i.block_index == 8 for i in rep.issues)
+    assert (9, "UNTRANSLATED_IMG_CAPTION", "warning") in codes_by_block
+    assert not any(i.block_index == 10 for i in rep.issues)
+    assert (11, "UNTRANSLATED_IMG_CAPTION", "warning") in codes_by_block
