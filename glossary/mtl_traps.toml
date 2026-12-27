@@ -65,7 +65,7 @@ kr_origin = "츠츠츠 / 츠츠츳 (треск искр Вероятности)"
 ru_canonical = "треск искр («чжж», «кзз», «потрескивая»)"
 ru_forbidden_pattern = "(?:\\bискр[а-яё]*\\b.{0,60}\\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,}|цу(?:-цу){2,})\\b|\\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,}|цу(?:-цу){2,})\\b.{0,60}\\bискр[а-яё]*\\b)"
 context_rule = "В сценах с искрами Вероятности корейское 츠츠츠 — это электрический треск искр, а не раздражённое цоканье языком («тц-тц-тц») и не «цу-цу-цу-цу»."
-chapters_seen = [610, 661, 783, 784, 860, 861, 865, 880, 967, 971, 973, 1066]
+chapters_seen = [610, 661, 783, 784, 860, 861, 865, 880, 967, 971, 973, 986, 987, 988, 1066]
 severity = "warning"
 
 [[traps]]
@@ -500,12 +500,12 @@ severity = "error"
 
 [[traps]]
 id = "king_mihu_meihouwang"
-en_pattern = "\\bKing\\s+Mihu\\b"
+en_pattern = "\\bKing\\s+(?:of\\s+)?Mihu\\b"
 kr_origin = "미후왕 (美猴王 «Прекрасный Царь Обезьян» / Мэйхоуван)"
 ru_canonical = "Прекрасный Царь Обезьян"
-ru_forbidden_pattern = "\\bкорол[а-яё]+\\s+миху\\b"
-context_rule = "Спонсор Чи Ыню в гл. 971: одна из ипостасей Сунь Укуна — не транслит «Король Миху»."
-chapters_seen = [971]
+ru_forbidden_pattern = "\\b(?:корол[а-яё]+|цар[а-яё]+)\\s+миху\\b"
+context_rule = "Спонсор Чи Ыню в гл. 971 и одно из имён Сунь Укуна в гл. 989 — не транслит «Король/Царь Миху»."
+chapters_seen = [971, 989]
 severity = "error"
 
 [[traps]]
@@ -530,12 +530,12 @@ severity = "error"
 
 [[traps]]
 id = "jineon_incantation_mantra_true_voice"
-en_pattern = "\\b(?:cast\\s+my\\s+incantation|single\\s+mantra|modest\\s+mantra)\\b"
+en_pattern = "\\b(?:cast\\s+my\\s+incantation|single\\s+mantra|modest\\s+mantra|with\\s+a\\s+mantra)\\b"
 kr_origin = "진언 (眞言 «Истинный Голос» в ORV vs «мантра/заклинание»)"
 ru_canonical = "Истинный Голос"
-ru_forbidden_pattern = "\\b(?:произнёс\\s+заклинание|в\\s+одну\\s+мантру|скромная\\s+мантра)\\b"
-context_rule = "Речь Созвездий в теге Истинного Голоса (гл. 969, 975 и др.)."
-chapters_seen = [969, 975]
+ru_forbidden_pattern = "\\b(?:произнёс\\s+заклинание|в\\s+одну\\s+мантру|скромная\\s+мантра|с\\s+помощью\\s+мантр[а-яё]+)\\b"
+context_rule = "Речь Созвездий в теге Истинного Голоса (гл. 969, 975, 982 и др.)."
+chapters_seen = [969, 975, 982]
 severity = "warning"
 
 [[traps]]
@@ -576,4 +576,34 @@ ru_canonical = "Контекст Созвездий"
 ru_forbidden_pattern = "\\bсостязани[а-яё]+\\s+созвездий\\b"
 context_rule = "Межзвёздная арена/город ORV (гл. 943, 978, 1026, 1047)."
 chapters_seen = [943, 978, 1026, 1047]
+severity = "error"
+
+[[traps]]
+id = "recorder_flute_vs_dictaphone"
+en_pattern = "\\b(?:pulled\\s+out\\s+(?:something\\s+like\\s+)?(?:a|his)\\s+recorder|hitting\\s+Odin.{0,20}with\\s+a\\s+recorder)\\b"
+kr_origin = "리코더 (блокфлейта — английский омоним recorder «диктофон»)"
+ru_canonical = "блокфлейта"
+ru_forbidden_pattern = "\\bдиктофон[а-яё]*\\b"
+context_rule = "В гл. 990 и 992 Посейдон таскает с собой блокфлейту (리코더), которую EN MTL ошибочно перевёл как диктофон."
+chapters_seen = [990, 992]
+severity = "error"
+
+[[traps]]
+id = "restaurant_district_dining_hall"
+en_pattern = "\\brestaurant\\s+district\\b"
+kr_origin = "식당 구역 / 식당 쪽 (заводская столовая vs «ресторанный ряд»)"
+ru_canonical = "заводская столовая"
+ru_forbidden_pattern = "\\bресторанн[а-яё]+\\s+ряд[а-яё]*\\b"
+context_rule = "Речь о столовой заброшенного завода-тюрьмы (гл. 992), а не об уличном ресторанном ряде."
+chapters_seen = [992]
+severity = "error"
+
+[[traps]]
+id = "prisoner_golden_headband_bestowed"
+en_pattern = "\\bbestowed\\s+the\\s+epithet\\s+'Prisoner\\s+of\\s+the\\s+Golden\\s+Headband'\\s+upon\\s+Kim\\s+Dokja\\b"
+kr_origin = "инверсия субъекта: модификатор «Узник Золотого Обруча» принадлежит самому Сунь Укуну"
+ru_canonical = "старожил раннего канала Ким Докчи, носивший модификатор «Узник Золотого Обруча»"
+ru_forbidden_pattern = "\\bдаровавш[а-яё]+\\s+ким\\s+докч[еи]\\s+прозвище\\s+«узник\\s+золотого\\s+обруча»\\b"
+context_rule = "В гл. 988 KR→EN MTL переставил субъект и объект: «Узник Золотого Обруча» — собственное прозвище Сунь Укуна, а не Ким Докчи."
+chapters_seen = [988]
 severity = "error"
