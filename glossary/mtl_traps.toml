@@ -65,7 +65,7 @@ kr_origin = "츠츠츠 / 츠츠츳 (треск искр Вероятности)"
 ru_canonical = "треск искр («чжж», «кзз», «потрескивая»)"
 ru_forbidden_pattern = "(?:\\bискр[а-яё]*\\b.{0,60}\\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,}|цу(?:-цу){2,})\\b|\\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,}|цу(?:-цу){2,})\\b.{0,60}\\bискр[а-яё]*\\b)"
 context_rule = "В сценах с искрами Вероятности корейское 츠츠츠 — это электрический треск искр, а не раздражённое цоканье языком («тц-тц-тц») и не «цу-цу-цу-цу»."
-chapters_seen = [553, 555, 556, 559, 560, 565, 582, 583, 584, 592, 593, 594, 610, 661, 783, 784, 860, 861, 865, 880, 967, 971, 973, 986, 987, 988, 995, 997, 998, 999, 1001, 1005, 1009, 1015, 1018, 1023, 1026, 1029, 1064, 1066]
+chapters_seen = [553, 555, 556, 559, 560, 565, 582, 583, 584, 592, 593, 594, 610, 615, 661, 783, 784, 860, 861, 865, 880, 967, 971, 973, 986, 987, 988, 995, 997, 998, 999, 1001, 1005, 1009, 1015, 1018, 1023, 1026, 1029, 1064, 1066]
 severity = "warning"
 
 [[traps]]
@@ -370,12 +370,12 @@ severity = "error"
 
 [[traps]]
 id = "longing_vs_destruction"
-en_pattern = "\\b(?:living\\s+in\\s+longing|enjoy\\s+even\\s+their\\s+longing|leading\\s+to\\s+longing|world\\s+will\\s+yearn|false\\s+yearning\\s+of\\s+'Ragnarok')\\b"
+en_pattern = "\\b(?:living\\s+in\\s+longing|enjoy\\s+even\\s+their\\s+longing|leading\\s+to\\s+longing|world\\s+will\\s+yearn|false\\s+yearning\\s+of\\s+'Ragnarok'|we\\s+are\\s+all\\s+in\\s+longing)\\b"
 kr_origin = "멸망 (разрушение/гибель) vs 열망 (стремление/тоска)"
 ru_canonical = "гибель / разрушение (не «тоска»)"
-ru_forbidden_pattern = "\\bжить\\s+в\\s+тоске\\b|\\bжить\\s+в\\s+ожидании\\b|\\bвесь\\s+мир\\s+будет\\s+тосковать\\b|\\bфальшив[а-яё]+\\s+тоск[а-яё]+\\s+«рагнарёка»"
-context_rule = "Корейское 멸망 («гибель/разрушение»), которое MTL систематически путает с 열망 («тоска/стремление») — гл. 953, 958, 959, 1027."
-chapters_seen = [953, 958, 959, 1027]
+ru_forbidden_pattern = "\\bжить\\s+в\\s+тоске\\b|\\bжить\\s+в\\s+ожидании\\b|\\bвесь\\s+мир\\s+будет\\s+тосковать\\b|\\bфальшив[а-яё]+\\s+тоск[а-яё]+\\s+«рагнарёка»|\\bвнутри\\s+тоски\\b"
+context_rule = "Корейское 멸망 («гибель/разрушение»), которое MTL систематически путает с 열망 («тоска/стремление») — гл. 641, 953, 958, 959, 1027."
+chapters_seen = [641, 953, 958, 959, 1027]
 severity = "warning"
 
 [[traps]]
@@ -887,3 +887,43 @@ ru_forbidden_pattern = "(?i)Кар[аыеуо][й]?\\s+Безумия"
 context_rule = "Сила архангела Рагуила; EN MTL спутал 광휘 (сияние) с 광기 (безумие)."
 chapters_seen = [1022]
 severity = "error"
+
+[[traps]]
+id = "why_pig_vs_die_homophone"
+en_pattern = "(?i)why\\s+is\\s+there\\s+a\\s+pig\\s+there"
+kr_origin = "뒤져 (подох/сдох, груб.) vs 돼지 (свинья)"
+ru_canonical = "сдох (о мёртвом Ким Кёнсике)"
+ru_forbidden_pattern = "(?i)\\bэта\\s+свинья\\b"
+context_rule = "В гл. 660 L198 EN MTL спутал грубое 뒤져 с 돼지 («свинья»)."
+chapters_seen = [660]
+severity = "error"
+
+[[traps]]
+id = "haeze_unlocked_vs_deactivated"
+en_pattern = "(?i)Omniscient\\s+Reader's\\s+Viewpoint.*unlocked"
+kr_origin = "해제 (отключено / снято) vs unlocked (разблокировано)"
+ru_canonical = "отключена"
+ru_forbidden_pattern = "(?i)\\bразблокирован[аоы]?\\b"
+context_rule = "В гл. 657 L74 EN MTL перевёл 해제 как unlocked вместо «отключена»."
+chapters_seen = [657]
+severity = "error"
+
+[[traps]]
+id = "naver_series_vs_sirius"
+en_pattern = "(?i)\\bSirius\\b.{0,40}\\bTextia\\b|\\bTextia\\b.{0,40}\\bSirius\\b|\\bPlatform:\\s*Sirius\\b"
+kr_origin = "시리즈 (Naver Series)"
+ru_canonical = "Series"
+ru_forbidden_pattern = "(?i)\\bSirius\\b"
+context_rule = "В гл. 602 EN MTL транслитерировал платформу Naver Series как Sirius."
+chapters_seen = [602]
+severity = "warning"
+
+[[traps]]
+id = "blank_eyes_vs_empty_sockets"
+en_pattern = "(?i)\\bblank\\s+eyes\\b"
+kr_origin = "멍한 눈 (пустой / отрешённый взгляд)"
+ru_canonical = "пустой взгляд"
+ru_forbidden_pattern = "(?i)\\bпустыми\\s+глазницами\\b"
+context_rule = "В гл. 656 L39 глаза Дансу целы — «blank eyes» означает пустой взгляд, а не вырванные глазницы."
+chapters_seen = [656]
+severity = "warning"
