@@ -235,7 +235,7 @@ kr_origin = "잡다 / 잡히다 (в игровом/боевом контекст
 ru_canonical = "убить / повергнуть / одолеть (монстра, босса)"
 ru_forbidden_pattern = ""
 context_rule = "Если речь о бое с монстром/боссом/Внешним Богом, корейское 잡다 означает «прикончить/повалить», а не «поймать живьём»."
-chapters_seen = [660, 720, 850]
+chapters_seen = [660, 692, 720, 850]
 severity = "warning"
 
 [[traps]]
@@ -926,4 +926,44 @@ ru_canonical = "пустой взгляд"
 ru_forbidden_pattern = "(?i)\\bпустыми\\s+глазницами\\b"
 context_rule = "В гл. 656 L39 глаза Дансу целы — «blank eyes» означает пустой взгляд, а не вырванные глазницы."
 chapters_seen = [656]
+severity = "warning"
+
+[[traps]]
+id = "suin_beasts_vs_prisoners"
+en_pattern = "(?i)\\bprisoners\\b.{0,40}\\b(?:animal|beast|ear|tail|recycling|center)\\b|\\bnot\\s+just\\s+prisoners\\b"
+kr_origin = "수인 (зверолюди) vs 죄수 (узники)"
+ru_canonical = "зверолюди"
+ru_forbidden_pattern = "(?i)\\bне\\s+одни\\s+лишь\\s+узники\\b"
+context_rule = "В гл. 722 L138 EN MTL спутал 수인 («зверолюди») и 죄수 («узники»)."
+chapters_seen = [722]
+severity = "warning"
+
+[[traps]]
+id = "hoshin_tiger_god_vs_self_defense"
+en_pattern = "(?i)\\bself[- ]defense\\b.{0,30}\\btiger\\b|\\btiger\\b.{0,30}\\bself[- ]defense\\b"
+kr_origin = "호신 (虎神 «Бог-Тигр» vs 護身 «самозащита»)"
+ru_canonical = "Бог-Тигр (не навык «Самозащита»)"
+ru_forbidden_pattern = ""
+context_rule = "В гл. 721 (L72, L99) омоним 호신 относится к фрагменту Истории «Бог-Тигр», а не к навыку [Самозащита]."
+chapters_seen = [721]
+severity = "warning"
+
+[[traps]]
+id = "past_sight_vs_future_sight_mtl"
+en_pattern = "(?i)reading\\s+(?:her|his|their)\\s+past\\s+with\\s+\\[Future\\s+Sight\\]"
+kr_origin = "과거시 ([Взгляд в Прошлое]) vs 미래시 ([Предвидение])"
+ru_canonical = "[Взгляд в Прошлое]"
+ru_forbidden_pattern = ""
+context_rule = "В гл. 699 (L123, L133) и 713 (L122) EN MTL подставил [Future Sight] вместо [Past Sight]."
+chapters_seen = [699, 713]
+severity = "warning"
+
+[[traps]]
+id = "jeonjik_profession_vs_past_life"
+en_pattern = "(?i)\\b(?:in|from)\\s+(?:his|her|my|a)\\s+(?:previous|past)\\s+life\\b"
+kr_origin = "전직 (прежняя профессия / бывший специалист)"
+ru_canonical = "по профессии / в прошлой работе (когда речь о гражданской специальности)"
+ru_forbidden_pattern = ""
+context_rule = "В гл. 668 L175 корейское 전직 означает прежнюю профессию, а не прошлую жизнь."
+chapters_seen = [668]
 severity = "warning"
