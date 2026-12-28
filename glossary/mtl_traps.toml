@@ -105,7 +105,7 @@ kr_origin = "연기 인간 (연기 = «дым», омоним «актёрска
 ru_canonical = "Дымовой человек"
 ru_forbidden_pattern = "\\b(?:актёрск[а-яё]+|играющ[а-яё]+)\\s+человек[а-яё]*\\b"
 context_rule = "Корейский омоним 연기 (дым vs игра актёра). В контексте навыка — строго «Дымовой человек»."
-chapters_seen = [691, 692, 766]
+chapters_seen = [691, 692, 766, 775]
 severity = "error"
 
 [[traps]]
@@ -500,12 +500,12 @@ severity = "error"
 
 [[traps]]
 id = "king_mihu_meihouwang"
-en_pattern = "\\bKing\\s+(?:of\\s+)?Mihu\\b"
+en_pattern = "\\bKing\\s+(?:of\\s+)?Mi[hf]u\\b"
 kr_origin = "미후왕 (美猴王 «Прекрасный Царь Обезьян» / Мэйхоуван)"
 ru_canonical = "Прекрасный Царь Обезьян"
-ru_forbidden_pattern = "\\b(?:корол[а-яё]+|цар[а-яё]+)\\s+миху\\b"
-context_rule = "Спонсор Чи Ыню в гл. 971 и одно из имён Сунь Укуна в гл. 989 — не транслит «Король/Царь Миху»."
-chapters_seen = [971, 989]
+ru_forbidden_pattern = "\\b(?:корол[а-яё]+|цар[а-яё]+)\\s+ми[хф]у\\b"
+context_rule = "Спонсор Чи Ыню в гл. 971 и одно из имён Сунь Укуна в гл. 755, 989 — не транслит «Король/Царь Миху/Мифу»."
+chapters_seen = [755, 971, 989]
 severity = "error"
 
 [[traps]]
@@ -966,4 +966,224 @@ ru_canonical = "по профессии / в прошлой работе (ког
 ru_forbidden_pattern = ""
 context_rule = "В гл. 668 L175 корейское 전직 означает прежнюю профессию, а не прошлую жизнь."
 chapters_seen = [668]
+severity = "warning"
+
+[[traps]]
+id = "seonpung_whirlwind_vs_sensation"
+en_pattern = "(?i)\\bcaused\\s+a\\s+sensation\\b"
+kr_origin = "선풍 (вихрь / сенсация)"
+ru_canonical = "взвил вихрь / поднял бурю (в боевых сценах с Путём Ветра)"
+ru_forbidden_pattern = "(?i)\\bпроизвёл\\s+фурор\\b"
+context_rule = "В гл. 748 L13 омоним 선풍 означает вихрь ветра, а не «фурор»."
+chapters_seen = [748]
+severity = "warning"
+
+[[traps]]
+id = "janjaeju_petty_tricks_vs_small_sections"
+en_pattern = "(?i)\\bsmall\\s+sections?\\b"
+kr_origin = "잔재주 (мелкие трюки / уловки)"
+ru_canonical = "мелкие трюки / уловки"
+ru_forbidden_pattern = ""
+context_rule = "В гл. 747 L69 EN MTL перевёл 잔재주 как small sections вместо «мелких трюков»."
+chapters_seen = [747]
+severity = "warning"
+
+[[traps]]
+id = "changgwi_spirit_vs_spear"
+en_pattern = "(?i)The\\s+One\\s+Who\\s+Calls\\s+The\\s+(?:Spear|Ghost)"
+kr_origin = "창귀 (Чханги — дух жертвы тигра)"
+ru_canonical = "Зовущий Чханги"
+ru_forbidden_pattern = ""
+context_rule = "В гл. 746–747 EN MTL спутал 창귀 с 창 («копьё»)."
+chapters_seen = [746, 747]
+severity = "warning"
+
+[[traps]]
+id = "suryeomdong_water_curtain_vs_convergence"
+en_pattern = "(?i)\\bConvergence\\s+Cave\\b"
+kr_origin = "수렴동 (水簾洞, Пещера Водяной Завесы)"
+ru_canonical = "Пещера Водяной Завесы"
+ru_forbidden_pattern = ""
+context_rule = "В гл. 755 L106 EN MTL спутал 수렴 с математическим «схождением»."
+chapters_seen = [755]
+severity = "warning"
+
+[[traps]]
+id = "chucheheom_vicarious_vs_pendulum"
+en_pattern = "(?i)\\bpendulum\\s+experience\\b"
+kr_origin = "추체험 (追體驗, проживание чужого опыта)"
+ru_canonical = "проживание чужого опыта"
+ru_forbidden_pattern = ""
+context_rule = "В гл. 757 L7 EN MTL спутал 추 (追) с 錘 («маятник»)."
+chapters_seen = [757]
+severity = "warning"
+
+[[traps]]
+id = "hwiparam_whistle_vs_hwipirang"
+en_pattern = "(?i)playing\\s+the\\s+Hwipirang"
+kr_origin = "휘파람 (свист)"
+ru_canonical = "насвистывала"
+ru_forbidden_pattern = ""
+context_rule = "В гл. 758 L4 EN MTL транслитерировал слово «свист» как инструмент Hwipirang."
+chapters_seen = [758]
+severity = "warning"
+
+[[traps]]
+id = "maenson_barehanded_vs_armless_panda"
+en_pattern = "(?i)\\bArmless\\s+Panda\\b"
+kr_origin = "맨손 판다 (безоружная / голорукая панда)"
+ru_canonical = "Голорукая Панда"
+ru_forbidden_pattern = ""
+context_rule = "В гл. 742 L79 맨손 («голые руки») ошибочно переведено как Armless."
+chapters_seen = [742]
+severity = "warning"
+
+[[traps]]
+id = "cheolgon_iron_guns_staff"
+en_pattern = "(?i)\\biron\\s+guns?\\b"
+kr_origin = "철곤 (鐵棍 — длинный железный шест Ку Соны, MTL спутал с 총/gun)"
+ru_canonical = "чхольгон (железный шест)"
+ru_forbidden_pattern = "(?i)\\bжелезн[а-яё]+\\s+ружь[а-яё]*\\b"
+context_rule = "Оружие Ку Соны (гл. 601, 764) — железный шест чхольгон, а не огнестрельное «железное ружьё»."
+chapters_seen = [764]
+severity = "error"
+
+[[traps]]
+id = "first_martial_arts_group_murim"
+en_pattern = "(?i)\\bfirst\\s+martial\\s+arts\\s+group\\b"
+kr_origin = "제1무림 (Первый Мурим)"
+ru_canonical = "Первый Мурим"
+ru_forbidden_pattern = "(?i)\\bперв[а-яё]+\\s+групп[а-яё]*\\s+боевых\\s+искусств\\b"
+context_rule = "В гл. 767 EN MTL разложил название Первого Мурима (제1무림) в кальку «first martial arts group»."
+chapters_seen = [767]
+severity = "error"
+
+[[traps]]
+id = "daejeon_fighting_battle_action_mode"
+en_pattern = "(?i)\\[Daejeon\\s+fighting\\]"
+kr_origin = "대전 격투 (навык Чха Ерин [Режим боевого экшена] — EN MTL транслитерировал 대전 как город Тэджон)"
+ru_canonical = "[Режим боевого экшена]"
+ru_forbidden_pattern = "(?i)\\bбой\\s+в\\s+тэджон[а-яё]*\\b|\\[тэджон[а-яё]*\\s+файтинг\\]"
+context_rule = "В гл. 767 навык Чха Ерин (ср. гл. 607, 609, 659) ошибочно передан как [Daejeon fighting]."
+chapters_seen = [767]
+severity = "error"
+
+[[traps]]
+id = "weak_at_three_and_a_half_samgochoryeo"
+en_pattern = "(?i)\\bweak\\s+at\\s+three\\s+and\\s+a\\s+half\\b"
+kr_origin = "삼고초려 (三顧草廬 — «три визита в тростниковую хижину», троекратное приглашение Чжугэ Кунмина)"
+ru_canonical = "слаб перед троекратными просьбами"
+ru_forbidden_pattern = "(?i)\\bслаб\\s+на\\s+тр[иёх]+\\s+с\\s+половиной\\b"
+context_rule = "В гл. 762 шутка Чжугэ Кунмина (Варёна) о собственной истории 삼고초려 искажена EN MTL в «three and a half»."
+chapters_seen = [762]
+severity = "warning"
+
+[[traps]]
+id = "ephedra_drank_demons_768"
+en_pattern = "(?i)\\bDevil\\.\\s*Ephedra\\.\\s*drank\\."
+kr_origin = "마족, 마두, 마인 (демоны, владыки зла, чародеи/демонические люди — EN MTL перевёл 마인 как Ephedra/마황 и 마두 как drank)"
+ru_canonical = "Демоны, владыки зла, чародеи"
+ru_forbidden_pattern = "(?i)\\bэфедр[аыеу]\\b"
+context_rule = "В гл. 768 перечень существ с иероглифом 마 (魔 «демон») в воспоминании Уриэль искажён EN MTL в «Devil. Ephedra. drank.»."
+chapters_seen = [768]
+severity = "warning"
+
+[[traps]]
+id = "sock_metaphor_sheep_768"
+en_pattern = "(?i)a\\s+sock\\s+in\\s+a\\s+metaphorical\\s+sense"
+kr_origin = "양 (овца/ягнёнок vs 양말 «носок»)"
+ru_canonical = "«овца» в переносном смысле"
+ru_forbidden_pattern = "(?i)\\bносок\\s+в\\s+переносном\\s+смысле\\b"
+context_rule = "В гл. 768 EN MTL спутал омоним 양 («овца/ягнёнок») со словом 양말 («носок») в разговоре Учителя Ян с Уриэль."
+chapters_seen = [768]
+severity = "error"
+
+[[traps]]
+id = "edens_election_768"
+en_pattern = "(?i)Eden's\\s+'election'"
+kr_origin = "에덴의 선민 (Избранница Эдема)"
+ru_canonical = "«Избранница Эдема»"
+ru_forbidden_pattern = "(?i)\\bвыбор[аы]?\\s+эдема\\b"
+context_rule = "В гл. 768 EN MTL перевёл 선민 («избранник/избранница») как «election» («выборы»)."
+chapters_seen = [768]
+severity = "error"
+
+[[traps]]
+id = "disease_bringing_drunk_rat_762"
+en_pattern = "(?i)\\bdisease-bringing\\s+drunk\\b"
+kr_origin = "역병을 몰고 다니는 쥐 (Крыса, Разносящая Чуму)"
+ru_canonical = "Крыса, Разносящая Чуму"
+ru_forbidden_pattern = "(?i)\\bпьяниц[аеуы]\\b.{0,20}\\bболезн\\b|\\bчумн[а-яё]+\\s+пьяниц[аеуы]\\b"
+context_rule = "В гл. 762 EN MTL исказил модификатор Созвездия «Крыса, Разносящая Чуму» (쥐 → 취/주정뱅이 «пьяница»)."
+chapters_seen = [762]
+severity = "error"
+
+[[traps]]
+id = "master_of_intestines_spear_773"
+en_pattern = "(?i)\\bMaster\\s+of\\s+intestines\\b"
+kr_origin = "창의 주인 (창 槍 «копьё» vs 장 腸 «кишки» — омоним в модификаторе «Мастера Копья»)"
+ru_canonical = "Мастер Копья"
+ru_forbidden_pattern = "(?i)\\b(?:повелитель|мастер|владыка)\\s+кишок\\b"
+context_rule = "В гл. 773 EN MTL исказил обращение к «Мастеру Копья» в «Master of intestines»."
+chapters_seen = [773]
+severity = "error"
+
+[[traps]]
+id = "baek_middle_ages_evenly_matched_774"
+en_pattern = "(?i)\\bbattle\\s+of\\s+the\\s+Baek\\s+Middle\\s+Ages\\b"
+kr_origin = "백중지세 (伯仲之勢 — «равный поединок», EN MTL разбил иероглифы на 백 «сто» + 중세 «Средневековье»)"
+ru_canonical = "равный поединок"
+ru_forbidden_pattern = "(?i)\\bбитв[аыуе]\\s+средневеков[а-яё]*\\s+пэк\\b"
+context_rule = "В гл. 774 EN MTL перевёл идиому 백중지세 («равная борьба») как «battle of the Baek Middle Ages»."
+chapters_seen = [774]
+severity = "warning"
+
+[[traps]]
+id = "cotton_spear_unnamed_774"
+en_pattern = "(?i)\\bcotton\\s+spear\\b"
+kr_origin = "무명창 (無名槍 «безымянное копьё» vs 무명 «хлопок»)"
+ru_canonical = "безымянное копьё"
+ru_forbidden_pattern = "(?i)\\bхлопков[а-яё]+\\s+копь[а-яё]*\\b"
+context_rule = "В гл. 774 EN MTL спутал омоним 무명 («безымянный» vs «хлопок») в описании временного копья Ю Джунхёка."
+chapters_seen = [774]
+severity = "error"
+
+[[traps]]
+id = "good_luck_breakfast_meditation_774"
+en_pattern = "(?i)\\bhaving\\s+a\\s+good\\s+luck\\s+breakfast\\b"
+kr_origin = "운기조식 (運氣調息 — даосская медитация восстановления ци; EN MTL спутал 조식 調息 с 朝食 «завтрак»)"
+ru_canonical = "медитация для восстановления сил"
+ru_forbidden_pattern = "(?i)\\bзавтрак[а-яё]*\\s+(?:удачи|на\\s+удачу)\\b"
+context_rule = "В гл. 774 EN MTL перевёл термин Мурима 운기조식 как «having a good luck breakfast»."
+chapters_seen = [774]
+severity = "error"
+
+[[traps]]
+id = "kaga_river_onomatopoeia_775"
+en_pattern = "(?i)^Kaga\\s+River!$"
+kr_origin = "카가가강! (звукоподражание удара клинков; MTL спутал 강 с «река»)"
+ru_canonical = "Кха-га-ган! (звукоподражание)"
+ru_forbidden_pattern = "(?i)\\bрека\\s+кага\\b"
+context_rule = "В гл. 775 EN MTL перевёл звукоподражание столкновения мечей 카가가강! как «Kaga River!»."
+chapters_seen = [775]
+severity = "error"
+
+[[traps]]
+id = "holy_lion_set_messenger_772"
+en_pattern = "(?i)\\bHoly\\s+Lion\\s+(?:Set|Armor)\\b"
+kr_origin = "성사자 세트 (聖使者 «Святой Посланник» vs 사자 獅子 «лев»)"
+ru_canonical = "Комплект Святого Посланника"
+ru_forbidden_pattern = "(?i)\\b(?:комплект|доспех[и]?)\\s+святого\\s+льва\\b"
+context_rule = "В гл. 772 EN MTL спутал омоним 사자 («посланник» vs «лев») в названии «Комплекта Святого Посланника»."
+chapters_seen = [772]
+severity = "error"
+
+[[traps]]
+id = "daemajok_great_demons_775"
+en_pattern = "(?i)\\b'Daemajok'\\b"
+kr_origin = "대마족 (大魔族 — Великие Демоны, непереведённый транслит EN MTL)"
+ru_canonical = "Великие Демоны"
+ru_forbidden_pattern = "(?i)\\bтэмаджок\\b|\\bдэмаджок\\b"
+context_rule = "В гл. 775 EN MTL оставил транслит 'Daemajok' вместо «Великие Демоны»."
+chapters_seen = [775]
 severity = "warning"
