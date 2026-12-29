@@ -129,3 +129,62 @@ def test_apply_payload_drops_empty_or_drop_marker_notice_blocks() -> None:
     dst = apply_payload(src, payload)
     assert len(dst.blocks) == 2
     assert [b.plain_text() for b in dst.blocks] == ["Введение.", "Финал."]
+
+
+def test_translator_hash_comments_droppable_but_story_tags_preserved() -> None:
+    from orv_ru.domain.blocks import (
+        align_blocks_allowing_dropped_notices,
+        is_droppable_translator_note,
+    )
+
+    comment_lower = ParagraphBlock("# not sure here about the outer god's speech")
+    comment_first_person = ParagraphBlock("# I think it is same for An Unknown Fear")
+    story_tag_1 = ParagraphBlock("# Protagonist's Choice")
+    story_tag_2 = ParagraphBlock("# Transcendence")
+
+    assert is_droppable_translator_note(comment_lower) is True
+    assert is_droppable_translator_note(comment_first_person) is True
+    assert is_droppable_translator_note(story_tag_1) is False
+    assert is_droppable_translator_note(story_tag_2) is False
+
+    # apply_payload drops EN translator `# ` comments, keeps canonical story tags
+    src = Chapter(
+        number=813,
+        title="813 Test",
+        blocks=(
+            ParagraphBlock("Before."),
+            comment_lower,
+            comment_first_person,
+            story_tag_1,
+            story_tag_2,
+            ParagraphBlock("After."),
+        ),
+    )
+    payload = TranslatedPayload.from_dict(
+        {
+            "chapter_number": 813,
+            "title": "813 Тест",
+            "items": [
+                {"block_index": 0, "lines": ["До."]},
+                {"block_index": 1, "lines": ["__DROP__"]},
+                {"block_index": 2, "lines": ["__DROP__"]},
+                {"block_index": 3, "lines": ["__DROP__"]},
+                {"block_index": 4, "lines": ["__DROP__"]},
+                {"block_index": 5, "lines": ["После."]},
+            ],
+        }
+    )
+    dst = apply_payload(src, payload)
+    assert len(dst.blocks) == 4
+    assert [b.plain_text() for b in dst.blocks] == ["До.", "__DROP__", "__DROP__", "После."]
+
+    # align_blocks_allowing_dropped_notices aligns when `# ` translator comments are dropped
+    aligned = align_blocks_allowing_dropped_notices(src.blocks, dst.blocks)
+    assert aligned is not None
+    assert len(aligned) == 4
+    assert [src_pos for src_pos, _, _, _ in aligned] == [0, 3, 4, 5]
+
+    # align_blocks_allowing_dropped_notices rejects dropping canonical story `# ` tags
+    src_with_tag = (ParagraphBlock("Before."), story_tag_1, ParagraphBlock("After."))
+    dst_missing_tag = (ParagraphBlock("До."), ParagraphBlock("После."))
+    assert align_blocks_allowing_dropped_notices(src_with_tag, dst_missing_tag) is None

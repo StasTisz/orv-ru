@@ -286,6 +286,20 @@ class BlankLineBlock(Block):
         return (self.kind,)
 
 
+_TRANSLATOR_HASH_COMMENT_RE = re.compile(
+    r"^#\s+(?:[a-z]|I\s+(?:think|wonder|am|guess|believe|don't|didn't)\b)"
+)
+
+
+def is_droppable_translator_note(block: Block) -> bool:
+    """Return True for a `NoticeBlock` or an inline EN `# ` translator comment."""
+    if isinstance(block, NoticeBlock):
+        return True
+    return isinstance(block, ParagraphBlock) and bool(
+        _TRANSLATOR_HASH_COMMENT_RE.match(block.text.lstrip())
+    )
+
+
 def _kinds_align(src_kind: BlockKind, dst_kind: BlockKind) -> bool:
     return src_kind == dst_kind or {src_kind, dst_kind} == {
         BlockKind.SYSTEM_MESSAGE,
@@ -297,10 +311,11 @@ def align_blocks_allowing_dropped_notices(
     source_blocks: tuple[Block, ...] | list[Block],
     translated_blocks: tuple[Block, ...] | list[Block],
 ) -> list[tuple[int, Block, int, Block]] | None:
-    """Align non-image blocks 1:1 while allowing dropped source `NoticeBlock`s.
+    """Align non-image blocks 1:1 while allowing dropped source translator notes.
 
-    Returns a list of `(src_pos, src_block, dst_pos, dst_block)` pairs, or `None`
-    when alignment fails (extra translated blocks or a non-notice block dropped).
+    Supports dropped `NoticeBlock`s (`<?>`) and inline EN `# ` translator-comment
+    paragraphs. Returns a list of `(src_pos, src_block, dst_pos, dst_block)` pairs,
+    or `None` when alignment fails (extra translated blocks or a non-note block dropped).
     """
     if len(source_blocks) == len(translated_blocks):
         return [
@@ -312,16 +327,25 @@ def align_blocks_allowing_dropped_notices(
     if len(translated_blocks) > len(source_blocks):
         return None
 
+    drops_remaining = len(source_blocks) - len(translated_blocks)
     aligned: list[tuple[int, Block, int, Block]] = []
     j = 0
     for i, src_b in enumerate(source_blocks):
+        if (
+            drops_remaining > 0
+            and isinstance(src_b, ParagraphBlock)
+            and is_droppable_translator_note(src_b)
+        ):
+            drops_remaining -= 1
+            continue
         if j < len(translated_blocks) and _kinds_align(src_b.kind, translated_blocks[j].kind):
             aligned.append((i, src_b, j, translated_blocks[j]))
             j += 1
-        elif isinstance(src_b, NoticeBlock):
+        elif drops_remaining > 0 and isinstance(src_b, NoticeBlock):
+            drops_remaining -= 1
             continue
         else:
             return None
-    if j != len(translated_blocks):
+    if j != len(translated_blocks) or drops_remaining != 0:
         return None
     return aligned

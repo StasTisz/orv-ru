@@ -9,9 +9,9 @@ from orv_ru.domain.blocks import (
     Block,
     BlockKind,
     MultiLineContainerBlock,
-    NoticeBlock,
     SingleLineTextBlock,
     count_br_tags,
+    is_droppable_translator_note,
 )
 from orv_ru.domain.chapter import Chapter
 from orv_ru.domain.story import GlossaryEntry
@@ -187,7 +187,7 @@ def apply_payload(source: Chapter, payload: TranslatedPayload) -> Chapter:
             raise TranslationError(f"Missing translated content for block_index {idx}.")
         lines = by_index[idx]
 
-        if isinstance(block, NoticeBlock) and len(lines) == 1 and lines[0].strip() in ("", "__DROP__"):
+        if is_droppable_translator_note(block) and len(lines) == 1 and lines[0].strip() in ("", "__DROP__"):
             continue
 
         if isinstance(block, MultiLineContainerBlock):
