@@ -65,7 +65,7 @@ kr_origin = "츠츠츠 / 츠츠츳 (треск искр Вероятности)"
 ru_canonical = "треск искр («чжж», «кзз», «потрескивая»)"
 ru_forbidden_pattern = "(?:\\bискр[а-яё]*\\b.{0,60}\\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,}|цу(?:-цу){2,})\\b|\\b(?:тц(?:-[тц]+)+|ц(?:-ц){2,}|цу(?:-цу){2,})\\b.{0,60}\\bискр[а-яё]*\\b)"
 context_rule = "В сценах с искрами Вероятности корейское 츠츠츠 — это электрический треск искр, а не раздражённое цоканье языком («тц-тц-тц») и не «цу-цу-цу-цу»."
-chapters_seen = [553, 555, 556, 559, 560, 565, 582, 583, 584, 592, 593, 594, 610, 615, 661, 783, 784, 802, 807, 815, 860, 861, 865, 880, 967, 971, 973, 986, 987, 988, 995, 997, 998, 999, 1001, 1005, 1009, 1015, 1018, 1023, 1026, 1029, 1064, 1066]
+chapters_seen = [553, 555, 556, 559, 560, 565, 582, 583, 584, 592, 593, 594, 610, 615, 661, 783, 784, 802, 807, 815, 827, 848, 860, 861, 865, 880, 967, 971, 973, 986, 987, 988, 995, 997, 998, 999, 1001, 1005, 1009, 1015, 1018, 1023, 1026, 1029, 1064, 1066]
 severity = "warning"
 
 [[traps]]
@@ -285,7 +285,7 @@ kr_origin = "성좌 (Созвездие)"
 ru_canonical = "Созвездие (всегда с заглавной буквы)"
 ru_forbidden_pattern = ""
 context_rule = "В сжатых главах 851–1068 слово «Constellations» часто деградировало до строчного «звёзд»; проверяется отдельным детектором в пре-аудиторе."
-chapters_seen = [851, 900, 960, 1020]
+chapters_seen = [822, 849, 850, 851, 900, 960, 1020]
 severity = "warning"
 
 [[traps]]
@@ -295,7 +295,7 @@ kr_origin = "초월 (Трансцендентность) vs 초원 (луг)"
 ru_canonical = "за гранью Трансцендентности"
 ru_forbidden_pattern = "\\bза\\s+пределами\\s+луга\\b|\\bза\\s+гранью\\s+луга\\b"
 context_rule = "Корейский омоним в разговоре Джэхвана с Ю Джунхёком (гл. 948): речь идёт о ступени за гранью Трансцендентности, а не о «луге»."
-chapters_seen = [948]
+chapters_seen = [829, 948]
 severity = "error"
 
 [[traps]]
@@ -305,7 +305,7 @@ kr_origin = "<홍익> (Туманность <Хонгик>)"
 ru_canonical = "<Хонгик>"
 ru_forbidden_pattern = "<хог(?:ын|ен)[а-яё]*>"
 context_rule = "Искажённая транскрипция корейской Туманности <Хонгик> в гл. 948."
-chapters_seen = [948]
+chapters_seen = [829, 948]
 severity = "error"
 
 [[traps]]
@@ -375,7 +375,7 @@ kr_origin = "멸망 (разрушение/гибель) vs 열망 (стремл�
 ru_canonical = "гибель / разрушение (не «тоска»)"
 ru_forbidden_pattern = "\\bжить\\s+в\\s+тоске\\b|\\bжить\\s+в\\s+ожидании\\b|\\bвесь\\s+мир\\s+будет\\s+тосковать\\b|\\bфальшив[а-яё]+\\s+тоск[а-яё]+\\s+«рагнарёка»|\\bвнутри\\s+тоски\\b"
 context_rule = "Корейское 멸망 («гибель/разрушение»), которое MTL систематически путает с 열망 («тоска/стремление») — гл. 641, 953, 958, 959, 1027."
-chapters_seen = [641, 953, 958, 959, 1027]
+chapters_seen = [641, 850, 953, 958, 959, 1027]
 severity = "warning"
 
 [[traps]]
@@ -685,7 +685,7 @@ kr_origin = "방금 전까지 / 방금 전의 일격 (до этого мгнов
 ru_canonical = "ещё мгновение назад / только что нанесённого удара"
 ru_forbidden_pattern = "\\bдо\\s+конца\\s+войны\\b|\\bпереноса\\s+прошлой\\s+войны\\b"
 context_rule = "В гл. 1012, 1020, 1021, 1022 EN MTL систематически подставляет «war» в выражение 방금 전 («мгновение назад»)."
-chapters_seen = [1012, 1020, 1021, 1022]
+chapters_seen = [827, 828, 1012, 1020, 1021, 1022]
 severity = "error"
 
 [[traps]]
@@ -1207,3 +1207,333 @@ ru_forbidden_pattern = "(?i)\\bсуточн[а-яё]+\\s+сч[ёе]т[а-яё]*\
 context_rule = "KR→EN MTL спутал 송장 («труп») со словом «invoice» (счёт), а в гл. 776 — с «Instigation». Канон по всему корпусу — «Оцепеневший Труп»."
 chapters_seen = [693, 700, 714, 718, 776, 779, 780]
 severity = "error"
+
+[[traps]]
+id = "foreign_reporters_outer_gods_825"
+en_pattern = "(?i)\\bForeign\\s+reporters\\b"
+kr_origin = "외신 (外神 «иномирные божества» vs 外信 «иностранные корреспонденты»)"
+ru_canonical = "Иномирные божества / Внешние Боги"
+ru_forbidden_pattern = "(?i)\\bиностранн[а-яё]+\\s+корреспондент[а-яё]*\\b|\\bиностранн[а-яё]+\\s+репортёр[а-яё]*\\b"
+context_rule = "Омоним 외신 в Измерении Страха (гл. 825)."
+chapters_seen = [825]
+severity = "warning"
+
+[[traps]]
+id = "words_of_the_spells_true_voice_826"
+en_pattern = "(?i)\\bwords\\s+of\\s+the\\s+spells\\b"
+kr_origin = "진언 (眞言 «Истинный Голос»)"
+ru_canonical = "Истинные Голоса"
+ru_forbidden_pattern = "(?i)\\bслов[а-яё]*\\s+заклинани[йя][а-яё]*\\b"
+context_rule = "В гл. 826 EN MTL перевёл 진언 как 'words of the spells'."
+chapters_seen = [826]
+severity = "warning"
+
+[[traps]]
+id = "life_of_power_842"
+en_pattern = "(?i)\\bLife\\s+of\\s+Power\\b"
+kr_origin = "생명의 힘 (Сила Жизни)"
+ru_canonical = "Сила Жизни"
+ru_forbidden_pattern = "(?i)\\bжизнь\\s+силы\\b"
+context_rule = "Переставленные слова в EN MTL (гл. 842)."
+chapters_seen = [842]
+severity = "warning"
+
+[[traps]]
+id = "breaking_sky_sword_master_845"
+en_pattern = "(?i)\\bBreaking\\s+the\\s+Sky\\s+Sword\\s+Master\\b"
+kr_origin = "파천검성 (Святая, Рассекающая Небеса Мечом — Намгун Минён, ж. р.)"
+ru_canonical = "Святая, Рассекающая Небеса Мечом"
+ru_forbidden_pattern = "(?i)\\bмастер[а-яё]*\\s+меча,\\s+рассекающег[о]с?\\s+небеса\\b"
+context_rule = "В гл. 845 EN MTL исказил титул Намгун Минён (ж. р.)."
+chapters_seen = [845]
+severity = "warning"
+
+[[traps]]
+id = "clear_probability_lowercase_847"
+en_pattern = "(?i)\\bclear\\s+probability\\b"
+kr_origin = "확률 (обычная вероятность успеха, не системная Вероятность 개연성)"
+ru_canonical = "вероятность успеха (строчная буква)"
+ru_forbidden_pattern = ""
+context_rule = "В гл. 847 речь о статистической вероятности успеха, не о системной Вероятности."
+chapters_seen = [847]
+severity = "warning"
+
+[[traps]]
+id = "hard_time_guessing_negation_818"
+en_pattern = "(?i)had\\s+a\\s+hard\\s+time\\s+guessing\\s+the\\s+answer"
+kr_origin = "물론 답을 짐작하기란 어렵지 않았다 (догадаться было нетрудно — EN MTL потерял отрицание)"
+ru_canonical = "догадаться было нетрудно"
+ru_forbidden_pattern = "(?i)догадаться\\s+оказалось\\s+нелегко"
+context_rule = "В гл. 818 (bi=133) рассказчик и Ким Докча тут же называют Регистраторов Страха; EN MTL потерял отрицание."
+chapters_seen = [818]
+severity = "error"
+
+[[traps]]
+id = "second_best_type_addicts_818"
+en_pattern = "(?i)second-best\\s+type\\s+addicts"
+kr_origin = "둘째가라면 서러운 활자 중독자 (книгоголики / одержимые чтением, равных которым нет)"
+ru_canonical = "неисправимые книгоголики, равных которым нет во всей вселенной"
+ru_forbidden_pattern = "(?i)\\bглавные\\s+буквоеды\\b"
+context_rule = "Корейская идиома 둘째가라면 서러운 в гл. 818 (bi=141) — буквально «кому обидно быть вторым»."
+chapters_seen = [818]
+severity = "warning"
+
+[[traps]]
+id = "public_forum_fear_realm_818"
+en_pattern = "(?i)this\\s+'?public\\s+forum'?"
+kr_origin = "공포령 (Измерение Страха — EN MTL перевёл как public forum)"
+ru_canonical = "Измерение Страха"
+ru_forbidden_pattern = "(?i)\\bобщественн[а-яё]+\\s+форум[а-яё]*\\b"
+context_rule = "В гл. 818 (bi=158–159) описание Измерения Страха искажено EN MTL в «public forum»."
+chapters_seen = [818]
+severity = "error"
+
+[[traps]]
+id = "malro_would_say_vs_fate_820"
+en_pattern = "(?i)incarnation\\s+that\\s+went\\s+against\\s+the\\s+nebulae\\s+would\\s+say"
+kr_origin = "말로 (末路 «участь / финал») vs 말 («слово / сказать»)"
+ru_canonical = "участь, которая ждёт Воплощение, дерзнувшее пойти против Туманностей"
+ru_forbidden_pattern = "(?i)что\\s+скажет\\s+воплощение,\\s+предавшее\\s+своих\\s+покровителей"
+context_rule = "В гл. 820 (bi=67) EN MTL спутал омоним 말로 («конец/участь») со словом «сказать»."
+chapters_seen = [820]
+severity = "error"
+
+[[traps]]
+id = "one_twenty_thirty_821"
+en_pattern = "(?i)\\bOne,\\s+twenty,\\s+thirty\\b"
+kr_origin = "열, 스물, 서른 (десять, двадцать, тридцать)"
+ru_canonical = "Десять, двадцать, тридцать"
+ru_forbidden_pattern = "(?i)\\bодин,\\s+двадцать,\\s+тридцать\\b"
+context_rule = "В гл. 821 (bi=165) при счёте убитых Ю Джунхёком EN MTL спутал 열 (10) с 일 (1)."
+chapters_seen = [821]
+severity = "error"
+
+[[traps]]
+id = "out_of_the_water_supul_821"
+en_pattern = "(?i)came\\s+out\\s+of\\s+the\\s+water\\s+and\\s+cautiously\\s+approached"
+kr_origin = "수풀 (заросли/кусты) vs 물 («вода»)"
+ru_canonical = "Выйдя из зарослей"
+ru_forbidden_pattern = "(?i)\\bвыйдя\\s+из\\s+воды\\b"
+context_rule = "В гл. 821 герой прятался в лесу/кустах, не в воде."
+chapters_seen = [821]
+severity = "error"
+
+[[traps]]
+id = "wooden_armor_mokgap_822"
+en_pattern = "(?i)wooden\\s+armors?\\s+in\\s+the\\s+guy's\\s+arms|inside\\s+the\\s+wooden\\s+armor"
+kr_origin = "목갑 (木匣 «деревянная шкатулка») vs 갑옷 («доспех»)"
+ru_canonical = "деревянная шкатулка"
+ru_forbidden_pattern = "(?i)\\bдеревянн[а-яё]+\\s+доспех[а-яё]*\\b"
+context_rule = "В гл. 822 EN MTL перевёл шкатулку с эликсиром как «wooden armor»."
+chapters_seen = [822]
+severity = "error"
+
+[[traps]]
+id = "blood_spirit_clan_dan_822"
+en_pattern = "(?i)\\bBlood\\s+Spirit\\s+Clan\\b"
+kr_origin = "혈령단 (血靈丹 — «Эликсир Кровавого Духа», MTL спутал 단 «пилюля» с «клан»)"
+ru_canonical = "Эликсир Кровавого Духа"
+ru_forbidden_pattern = "(?i)\\bклан[а-яё]*\\s+кровавого\\s+духа\\b"
+context_rule = "Священное снадобье Кровавого культа в гл. 822."
+chapters_seen = [822]
+severity = "error"
+
+[[traps]]
+id = "common_area_gongdong_void_823"
+en_pattern = "(?i)\\bthe\\s+common\\s+(?:area|scenery)\\b"
+kr_origin = "공동 (空洞 «полость/пустота» в 지저 공동) vs 共同 («общий»)"
+ru_canonical = "подземная полость / пустота"
+ru_forbidden_pattern = "(?i)\\bв\\s+его\\s+общую\\s+зону\\b|\\bобщая\\s+зона\\s+была\\s+местом\\b"
+context_rule = "В гл. 823 (bi=12, 13, 140) EN MTL спутал 空洞 (подземная полость) с 共同 («общая зона»)."
+chapters_seen = [823]
+severity = "error"
+
+[[traps]]
+id = "captains_seat_seonjam_824"
+en_pattern = "(?i)woke\\s+up\\s+in\\s+the\\s+captain's\\s+seat"
+kr_origin = "선잠 («неглубокий сон / дрёма») vs 선장 («капитан»)"
+ru_canonical = "очнулся от дрёмы"
+ru_forbidden_pattern = "(?i)\\bочнулся\\s+в\\s+кресле\\s+капитана\\b|\\bочнулся\\s+у\\s+кабины\\b"
+context_rule = "В гл. 824 (bi=170) EN MTL спутал слово 선잠 (чуткий сон) с 선장 (капитан)."
+chapters_seen = [824]
+severity = "error"
+
+[[traps]]
+id = "genius_payout_natural_disaster_828"
+en_pattern = "(?i)equivalent\\s+to\\s+'Genius\\s+Payout'"
+kr_origin = "천재지변급 (Стихийное Бедствие — MTL разложил 천재 «стихийное бедствие» как «гений»)"
+ru_canonical = "Стихийное Бедствие"
+ru_forbidden_pattern = "(?i)\\bвыплат[аые]\\s+гения\\b"
+context_rule = "В гл. 828 (врезка SVRP, bi=113) уровень опасности командиров Альянса искажён EN MTL в 'Genius Payout'."
+chapters_seen = [828]
+severity = "error"
+
+[[traps]]
+id = "spirit_of_despair_blew_829"
+en_pattern = "(?i)^A\\s+spirit\\s+of\\s+despair\\s+blew\\.$"
+kr_origin = "절망의 신이 물었다 (Спросил Бог Отчаяния — MTL спутал 신 «бог»/«дух» и 물었다 «спросил»/«подул»)"
+ru_canonical = "Спросил Бог Отчаяния."
+ru_forbidden_pattern = "(?i)повеяло\\s+(?:ледяным\\s+)?духом\\s+отчаяния"
+context_rule = "В гл. 829 (bi=109) после вопроса Анны Крофт реплику произносит Бог Отчаяния."
+chapters_seen = [829]
+severity = "error"
+
+[[traps]]
+id = "parasitic_gisaeng_brother_829"
+en_pattern = "(?i)(?:parasitic\\s+brother|Gisaeng\\s+Brother)"
+kr_origin = "기생오라비 (пижон / смазливый красавчик — оскорбление Чхок Джунгёна в адрес Киргиоса)"
+ru_canonical = "пижон / красавчик"
+ru_forbidden_pattern = "(?i)\\bбрат-паразит\\b|\\bбрат-кисэн\\b"
+context_rule = "В гл. 829 (bi=69, 103) EN MTL буквально перевёл бранное 기생오라비 как parasitic/Gisaeng brother."
+chapters_seen = [829]
+severity = "warning"
+
+[[traps]]
+id = "jeji_mira_829"
+en_pattern = "(?i)Jeji,\\s+don't\\s+be\\s+so\\s+intimidated\\s+Mira"
+kr_origin = "제자야, 너무 쫄지 마라 (Ученик, не робей!)"
+ru_canonical = "Ученик, не робей!"
+ru_forbidden_pattern = "(?i)\\bджеджи\\b|не\\s+(?:робей|бойся|пугайся),?\\s+мира\\b"
+context_rule = "В гл. 829 (bi=100) EN MTL транслитерировал 제자 («ученик») и 마라 (запретительная частица) как имена."
+chapters_seen = [829]
+severity = "error"
+
+[[traps]]
+id = "tow_truck_gyeonin_829"
+en_pattern = "(?i)End-level\\s+tow\\s+truck"
+kr_origin = "종말의 견인 (Зов Конца — омоним 견인 牽引 «тяга/зов» vs «эвакуатор»)"
+ru_canonical = "Зов Конца"
+ru_forbidden_pattern = "(?i)\\bэвакуатор[а-яё]*\\s+конца\\b"
+context_rule = "В гл. 829 (bi=178) название Страха уровня Конца искажено EN MTL в 'tow truck'."
+chapters_seen = [829]
+severity = "error"
+
+[[traps]]
+id = "losers_of_a_world_paeja_830"
+en_pattern = "(?i)The\\s+losers\\s+of\\s+a\\s+world\\s+that\\s+even\\s+those\\s+Constellations"
+kr_origin = "한 세계의 패자들 (覇者 «владыки/повелители мира» vs 敗者 «неудачники/отверженные»)"
+ru_canonical = "владыки миров"
+ru_forbidden_pattern = "(?i)\\bотверженные\\s+мира\\b|\\bнеудачники\\s+мира\\b"
+context_rule = "В гл. 830 (bi=71) Трансцендентные названы 覇者 («владыками миров»), а не 敗者 («неудачниками»)."
+chapters_seen = [830]
+severity = "error"
+
+[[traps]]
+id = "teardrop_from_mouth_blood_832"
+en_pattern = "(?i)a\\s+teardrop\\s+flowed\\s+from\\s+the\\s+corner\\s+of\\s+Cheok\\s+Jungyeong’s\\s+mouth"
+kr_origin = "선혈 한 방울 (капля крови из уголка рта — EN MTL перевёл как teardrop «слеза»)"
+ru_canonical = "кровавая капля"
+ru_forbidden_pattern = "(?i)слез[аы]\\s+скатилась\\s+из\\s+уголка\\s+рта"
+context_rule = "В гл. 832 (bi=37) из уголка рта Чхок Джунгёна стекает кровь, а не слеза."
+chapters_seen = [832]
+severity = "error"
+
+[[traps]]
+id = "morak_secretive_plotter_835"
+en_pattern = "(?i)the\\s+great\\s+Morak\\s+you\\s+revere"
+kr_origin = "은밀한 모략가 (Скрытный Интриган — EN MTL оставил обрывок 'Morak')"
+ru_canonical = "Скрытный Интриган"
+ru_forbidden_pattern = "(?i)\\bморак[а-яё]*\\b"
+context_rule = "В гл. 835 (bi=52) речь о Скрытном Интригане, которого почитают Регистраторы Страха."
+chapters_seen = [835]
+severity = "error"
+
+[[traps]]
+id = "kim_yang_truncation_843"
+en_pattern = "\\bKim\\s+Yang\\b"
+kr_origin = "김철양 (Ким Чхольян — усечённое имя в EN MTL)"
+ru_canonical = "Ким Чхольян"
+ru_forbidden_pattern = "\\bким\\s+ян\\b"
+context_rule = "В гл. 843 (bi=113) лидер Культа Жизни на Станции Гымхо (Ким Чхольян) усечён в EN MTL до 'Kim Yang'."
+chapters_seen = [843]
+severity = "error"
+
+[[traps]]
+id = "zeus_incarnation_strong_gangrim_844"
+en_pattern = "(?i)moment\\s+Zeus.s\\s+incarnation\\s+was\\s+strong"
+kr_origin = "강림 (снисхождение) vs 강하다 (сильный)"
+ru_canonical = "снизошло Воплощение Зевса"
+ru_forbidden_pattern = "(?i)когда\\s+воплощение\\s+зевса\\s+было\\s+сильн"
+context_rule = "В гл. 844 (bi=150) EN MTL спутал корень 강 в слове 강림 («снисхождение») с прилагательным «сильный»."
+chapters_seen = [844]
+severity = "warning"
+
+[[traps]]
+id = "perfume_hyangsu_nostalgia_845"
+en_pattern = "(?i)(?:drunk\\s+on\\s+perfume|abnormal\\s+'Perfume'\\s+effect)"
+kr_origin = "향수 (鄉愁 «ностальгия/тоска по дому» vs 香水 «духи/perfume»)"
+ru_canonical = "ностальгия / эффект «Ностальгия»"
+ru_forbidden_pattern = "(?i)(?:опьянил\\w*\\s+дух[аи]|эффект\\s+«дух[ио])"
+context_rule = "В гл. 845 (bi=153, 160) эффект пельменей Мурима — 향수 («ностальгия»), а не парфюм."
+chapters_seen = [845]
+severity = "error"
+
+[[traps]]
+id = "sing_of_seoul_underground_845"
+en_pattern = "\\bThe\\s+Sing\\s+of\\s+the\\s+Seoul\\s+Underground\\s+City\\b"
+kr_origin = "서울 지하도시의 왕 (Король подземного города Сеул — опечатка Sing вместо King)"
+ru_canonical = "Король подземного города Сеул"
+ru_forbidden_pattern = "\\bпеснь\\s+подземного\\s+города\\s+сеул"
+context_rule = "В гл. 845 (bi=171) титул Кровавого Демона искажён опечаткой EN MTL 'The Sing'."
+chapters_seen = [845]
+severity = "error"
+
+[[traps]]
+id = "surveillance_guards_845"
+en_pattern = "(?i)(?:surveillance\\s+production|surveillance\\s+is\\s+'lower'|few\\s+surveillance\\s+that)"
+kr_origin = "파수꾼 (стражи/дозорные — EN MTL перевёл как surveillance «наблюдение»)"
+ru_canonical = "стражи"
+ru_forbidden_pattern = "(?i)производств[ао]\\s+наблюдени"
+context_rule = "В гл. 845 (bi=68, 78, 80) нежить Кровавого Демона названа EN MTL 'surveillance' вместо «стражи»."
+chapters_seen = [845]
+severity = "warning"
+
+[[traps]]
+id = "holed_ship_bae_stomach_849"
+en_pattern = "(?i)holding\\s+the\\s+holed\\s+ship"
+kr_origin = "배 (живот vs «корабль» — омоним в описании ранения Ё Хёну)"
+ru_canonical = "зажимая пробитый живот"
+ru_forbidden_pattern = "(?i)держа\\s+пробит[ый]+\\s+корабл"
+context_rule = "В гл. 849 (bi=166) Ё Хёну ранен стрелами Артемиды; EN MTL спутал 배 («живот») с «кораблём»."
+chapters_seen = [849]
+severity = "error"
+
+[[traps]]
+id = "final_tong_ark_849"
+en_pattern = "'Final\\s+Tong'"
+kr_origin = "최종 방주 (Последний Ковчег — искажено EN MTL в 'Final Tong')"
+ru_canonical = "«Последний Ковчег»"
+ru_forbidden_pattern = "«последн[ийея]+\\s+тон[а-яё]*»"
+context_rule = "В гл. 849 (bi=170) в речи Аполлона «Последний Ковчег» искажён EN MTL в 'Final Tong'."
+chapters_seen = [849]
+severity = "error"
+
+[[traps]]
+id = "dionysus_whistle_850"
+en_pattern = "(?i)blowing\\s+his\\s+whistle\\s+briefly"
+kr_origin = "휘파람을 불며 (коротко насвистывая — не физический свисток)"
+ru_canonical = "коротко насвистывая"
+ru_forbidden_pattern = "(?i)ду[явл]+\\s+в\\s+свисток"
+context_rule = "В гл. 850 (bi=42) Дионис насвистывает губами, а не дует в свисток."
+chapters_seen = [850]
+severity = "warning"
+
+[[traps]]
+id = "dionysus_luggage_back_hands_850"
+en_pattern = "(?i)carrying\\s+his\\s+luggage\\s+like\\s+a\\s+scholar"
+kr_origin = "뒷짐을 지고 (заложив руки за спину — EN MTL спутал 짐 с luggage «багаж»)"
+ru_canonical = "заложив руку за спину, словно задумчивый учёный"
+ru_forbidden_pattern = "(?i)таск[ая]+\\s+свой\\s+багаж"
+context_rule = "В гл. 850 (bi=50) Дионис расхаживает по комнате заложив свободную руку за спину (뒷짐)."
+chapters_seen = [850]
+severity = "error"
+
+[[traps]]
+id = "dionysus_pronoun_scared_850"
+en_pattern = "(?i)escaping\\s+to\\s+another\\s+world\\s+line\\.\\s+Because\\s+I.m\\s+so\\s+scared\\s+of\\s+destruction"
+kr_origin = "сбой подлежащего/лица в EN MTL: 3 л. мн. ч. (Созвездия боятся) вместо 1 л. (I'm)"
+ru_canonical = "потому что до смерти боятся грядущей гибели"
+ru_forbidden_pattern = "(?i)потому\\s+что\\s+я\\s+так\\s+боюсь\\s+гибели"
+context_rule = "В гл. 850 (bi=63) Дионис говорит об остальных Созвездиях, сбегающих на Ковчеге."
+chapters_seen = [850]
+severity = "warning"
