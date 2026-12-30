@@ -289,14 +289,22 @@ class BlankLineBlock(Block):
 _TRANSLATOR_HASH_COMMENT_RE = re.compile(
     r"^#\s+(?:[a-z]|I\s+(?:think|wonder|am|guess|believe|don't|didn't)\b)"
 )
+_TRANSLATOR_PLUG_CONTINUATION_RE = re.compile(
+    r"(?:Amazon\.com:\s*Books|If you['’]re broke,\s*no worries!)",
+    re.IGNORECASE,
+)
 
 
 def is_droppable_translator_note(block: Block) -> bool:
-    """Return True for a `NoticeBlock` or an inline EN `# ` translator comment."""
+    """Return True for a `NoticeBlock` or an inline EN translator comment/plug."""
     if isinstance(block, NoticeBlock):
         return True
-    return isinstance(block, ParagraphBlock) and bool(
-        _TRANSLATOR_HASH_COMMENT_RE.match(block.text.lstrip())
+    if not isinstance(block, ParagraphBlock):
+        return False
+    stripped = block.text.lstrip()
+    return bool(
+        _TRANSLATOR_HASH_COMMENT_RE.match(stripped)
+        or _TRANSLATOR_PLUG_CONTINUATION_RE.search(stripped)
     )
 
 

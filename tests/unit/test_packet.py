@@ -188,3 +188,37 @@ def test_translator_hash_comments_droppable_but_story_tags_preserved() -> None:
     src_with_tag = (ParagraphBlock("Before."), story_tag_1, ParagraphBlock("After."))
     dst_missing_tag = (ParagraphBlock("До."), ParagraphBlock("После."))
     assert align_blocks_allowing_dropped_notices(src_with_tag, dst_missing_tag) is None
+
+
+def test_translator_plug_continuations_are_droppable() -> None:
+    from orv_ru.domain.blocks import align_blocks_allowing_dropped_notices, is_droppable_translator_note
+
+    notice = NoticeBlock("One of the original translators can be supported on their Patreon: [patreon.com/EnaJames]")
+    plug_1 = ParagraphBlock(
+        "Or by buying Their books: [Never Give Up 1: I will save you!: James, Ena: 9798392200443: Amazon.com: Books]"
+    )
+    plug_2 = ParagraphBlock("If you’re broke, no worries!")
+
+    assert is_droppable_translator_note(notice) is True
+    assert is_droppable_translator_note(plug_1) is True
+    assert is_droppable_translator_note(plug_2) is True
+
+    src = Chapter(number=853, title="853 Test", blocks=(ParagraphBlock("End."), notice, plug_1, plug_2))
+    payload = TranslatedPayload.from_dict(
+        {
+            "chapter_number": 853,
+            "title": "853 Тест",
+            "items": [
+                {"block_index": 0, "lines": ["Конец."]},
+                {"block_index": 1, "lines": ["__DROP__"]},
+                {"block_index": 2, "lines": ["__DROP__"]},
+                {"block_index": 3, "lines": ["__DROP__"]},
+            ],
+        }
+    )
+    dst = apply_payload(src, payload)
+    assert len(dst.blocks) == 1
+    assert dst.blocks[0].plain_text() == "Конец."
+    aligned = align_blocks_allowing_dropped_notices(src.blocks, dst.blocks)
+    assert aligned is not None
+    assert [src_pos for src_pos, _, _, _ in aligned] == [0]
