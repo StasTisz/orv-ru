@@ -35,8 +35,10 @@ jobs:
 
       - name: Build EPUBs and static site
         run: |
+          PYTHONPATH=src python -m orv_ru.app.cli validate --story orv
           PYTHONPATH=src python -m orv_ru.app.cli validate --story cont
           PYTHONPATH=src python -m orv_ru.app.cli validate --story side
+          PYTHONPATH=src python -m orv_ru.app.cli build-epub --story orv
           PYTHONPATH=src python -m orv_ru.app.cli build-epub --story cont
           PYTHONPATH=src python -m orv_ru.app.cli build-epub --story side
           PYTHONPATH=src python -m orv_ru.app.cli build-site
